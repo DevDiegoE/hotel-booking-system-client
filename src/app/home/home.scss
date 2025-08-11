@@ -1,0 +1,9 @@
+.hotel-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem 2.5rem;
+  justify-items: center;
+  padding: 2.5rem 1rem 2rem 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}

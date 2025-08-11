@@ -1,0 +1,98 @@
+.hotel-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(60, 60, 60, 0.08);
+  border: 1.5px solid #e0e0e0;
+  overflow: hidden;
+  width: 320px;
+  margin: 1.2rem auto;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s, border 0.2s;
+}
+
+.hotel-card:hover {
+  border: 2px solid #7ca13a;
+  box-shadow: 0 4px 16px rgba(60, 60, 60, 0.13);
+}
+
+.hotel-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.hotel-card-content {
+  padding: 1.1rem 1.2rem 1.2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.hotel-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hotel-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #7ca13a;
+}
+
+.hotel-rating {
+  font-size: 1.1rem;
+  color: #7ca13a;
+  font-weight: 500;
+}
+
+.star {
+  color: #7ca13a;
+  font-size: 1.1rem;
+}
+
+.hotel-location {
+  display: flex;
+  align-items: center;
+  color: #222;
+  font-size: 1rem;
+  gap: 0.4rem;
+}
+
+.location-icon {
+  font-size: 1.1rem;
+}
+
+.hotel-city {
+  color: #666;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+
+.book-btn {
+  background: #7ca13a;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+  box-shadow: 0 1px 4px rgba(60, 60, 60, 0.07);
+}
+
+.book-btn:hover {
+  background: #4a7c2c;
+}
+
+.calendar-icon {
+  font-size: 1.1rem;
+}
