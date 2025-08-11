@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 interface Hotel {
   name: string;
@@ -17,4 +17,9 @@ interface Hotel {
 })
 export class Card {
   @Input() hotel!: Hotel;
+  @Output() book = new EventEmitter<Hotel>();
+
+  onBook() {
+    this.book.emit(this.hotel);
+  }
 }

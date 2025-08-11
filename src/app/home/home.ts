@@ -67,4 +67,8 @@ export class Home {
       city: 'Coroico, La Paz - Bolivia',
     },
   ];
+
+  onBookHotel(hotel: Hotel) {
+    alert(`You selected to book: ${hotel.name}`);
+  }
 }
