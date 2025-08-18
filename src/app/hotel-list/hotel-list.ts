@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 import { HotelDetails } from '../shared/components/hotel-details/hotel-details';
 import { Hotel } from '../shared/models/hotel.model';
@@ -17,6 +18,8 @@ import { Observable, BehaviorSubject, catchError, of } from 'rxjs';
 })
 export class HotelList {
   hotelListService = inject(HotelListService);
+  private router = inject(Router);
+
   $hotels: Observable<Hotel[]> = this.hotelListService.getHotels();
   $error = new BehaviorSubject<string | null>(null);
 
@@ -35,6 +38,6 @@ export class HotelList {
   }
 
   onBookHotel(hotel: Hotel) {
-    alert(`You selected to book: ${hotel.name}`);
+    this.router.navigate(['/booking']);
   }
 }
