@@ -10,6 +10,6 @@ export class HotelListService {
   constructor(private http: HttpClient) {}
 
   getHotels(): Observable<Hotel[]> {
-    return this.http.get<Hotel[]>(this.baseUrl)
+    return this.http.get<Hotel[]>(this.baseUrl);
   }
 }

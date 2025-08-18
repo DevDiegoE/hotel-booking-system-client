@@ -1,43 +1,43 @@
 import { Component, inject } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { BehaviorSubject, shareReplay } from 'rxjs';
+import { AsyncPipe } from '@angular/common';
 
-import { HotelDetails } from '../shared/components/hotel-details/hotel-details';
-import { Hotel } from '../shared/models/hotel.model';
 import { HotelListService } from './utils/hotel-list.service';
-import { Observable, BehaviorSubject, catchError, of } from 'rxjs';
+import { Hotel } from '../shared/models/hotel.model';
+import { HotelDetails } from '../shared/components/hotel-details/hotel-details';
 
 @Component({
   selector: 'app-hotel-list',
+  standalone: true,
   imports: [HotelDetails, AsyncPipe],
   providers: [HotelListService],
-  standalone: true,
   templateUrl: './hotel-list.html',
   styleUrl: './hotel-list.scss',
 })
 export class HotelList {
-  hotelListService = inject(HotelListService);
+  private hotelListService = inject(HotelListService);
   private router = inject(Router);
 
-  $hotels: Observable<Hotel[]> = this.hotelListService.getHotels();
-  $error = new BehaviorSubject<string | null>(null);
+  $hotels = this.hotelListService.getHotels().pipe(shareReplay(1));
 
-  loadHotels(): void {
-    this.$hotels = this.hotelListService.getHotels().pipe(
-      catchError((err: HttpErrorResponse) => {
-        this.$error.next('Could not load hotels. Please try again.' + err);
-        return of<Hotel[]>([]);
-      })
-    );
-  }
+  $error = new BehaviorSubject<string>('');
 
-  retryLoad(): void {
-    this.$error.next(null);
-    this.loadHotels();
+  constructor() {
+    this.$hotels.subscribe({
+      error: (error) => {
+        console.error('Error loading hotels:', error);
+        this.$error.next('Failed to load hotels. Please try again later.');
+      },
+    });
   }
 
   onBookHotel(hotel: Hotel) {
     this.router.navigate(['/booking']);
+  }
+
+  retryLoad() {
+    this.$error.next('');
+    this.$hotels = this.hotelListService.getHotels().pipe(shareReplay(1));
   }
 }

@@ -2,8 +2,8 @@
     <img [src]="hotel.image" alt="Hotel image" class="hotel-image" />
     <div class="hotel-card-content">
         <div class="hotel-card-header">
-            <span class="hotel-name">{{ hotel.name }}</span>
-            <span class="hotel-rating">{{ hotel.rating }}<span class="star">★</span></span>
+            <span class="hotel-name">{{ hotel.name | textTruncate:25 }}</span>
+            <span class="hotel-rating">{{ hotel.rating | ratingStars }}</span>
         </div>
         <div class="hotel-location">
             <span class="location-icon">
@@ -15,9 +15,9 @@
                     <circle cx="12" cy="10" r="3" />
                 </svg>
             </span>
-            <span>{{ hotel.location }}</span>
+            <span>{{ hotel.location | textTruncate:35 }}</span>
         </div>
-        <div class="hotel-description">{{ hotel.description }}</div>
+        <div class="hotel-description">{{ hotel.description | textTruncate:80 }}</div>
         <button class="book-btn" (click)="onBook()">
             Book
             <span class="calendar-icon">

@@ -4,11 +4,20 @@ import { Router } from '@angular/router';
 import { BookingService } from './utils/booking.service';
 import { Room, Promotion, BookingData } from './utils/booking.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
+import { DateFormatPipe } from '../shared/pipes/date-format.pipe';
+import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
+import { RatingStarsPipe } from '../shared/pipes/rating-stars.pipe';
+import { TextTruncatePipe } from '../shared/pipes/text-truncate.pipe';
 
 @Component({
   selector: 'app-booking',
   standalone: true,
-  imports: [],
+  imports: [
+    DateFormatPipe,
+    CurrencyFormatPipe,
+    RatingStarsPipe,
+    TextTruncatePipe,
+  ],
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
 })
@@ -24,8 +33,8 @@ export class Booking implements CanDeactivateComponent {
     image: 'assets/hotel-conchitas.jpg',
   };
 
-  arrivalDate = '1 de Enero, 2025';
-  departureDate = '1 de Enero, 2025';
+  arrivalDate = new Date('2025-01-01');
+  departureDate = new Date('2025-01-03');
 
   rooms: Room[] = [
     {
@@ -96,6 +105,10 @@ export class Booking implements CanDeactivateComponent {
     return this.hasSelectedRooms && !this.successMessage;
   }
 
+  getSelectedRoomsCount(): number {
+    return this.rooms.filter((room) => room.quantity > 0).length;
+  }
+
   incrementQuantity(room: Room): void {
     room.quantity++;
   }
@@ -121,8 +134,8 @@ export class Booking implements CanDeactivateComponent {
       hotelName: this.hotelData.name,
       location: this.hotelData.location,
       rating: this.hotelData.rating,
-      arrivalDate: this.arrivalDate,
-      departureDate: this.departureDate,
+      arrivalDate: this.arrivalDate.toISOString(),
+      departureDate: this.departureDate.toISOString(),
       rooms: this.rooms.filter((room) => room.quantity > 0),
       totalPrice: this.totalPrice,
     };
@@ -134,8 +147,7 @@ export class Booking implements CanDeactivateComponent {
       },
       error: (error) => {
         this.loading = false;
-        this.errorMessage =
-          'Error al crear la reserva. Por favor, inténtalo de nuevo.';
+        this.errorMessage = 'Error creating booking. Please try again.';
         console.error('Booking error:', error);
       },
     });
