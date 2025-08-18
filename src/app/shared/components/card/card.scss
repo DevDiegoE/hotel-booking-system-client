@@ -66,10 +66,15 @@
   font-size: 1.1rem;
 }
 
-.hotel-city {
+.hotel-description {
   color: #666;
   font-size: 0.98rem;
   margin-bottom: 0.5rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .book-btn {

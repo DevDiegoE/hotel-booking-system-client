@@ -1,12 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-
-interface Hotel {
-  name: string;
-  image: string;
-  rating: number;
-  address: string;
-  city: string;
-}
+import { Hotel } from '../../models/hotel.model';
 
 @Component({
   selector: 'app-card',
