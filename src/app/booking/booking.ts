@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 
 import { BookingService } from './utils/booking.service';
 import { Room, Promotion, BookingData } from './utils/booking.model';
+import { CanDeactivateComponent } from '../shared/guards/form.guard';
 
 @Component({
   selector: 'app-booking',
@@ -11,7 +12,7 @@ import { Room, Promotion, BookingData } from './utils/booking.model';
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
 })
-export class Booking {
+export class Booking implements CanDeactivateComponent {
   loading = false;
   successMessage = '';
   errorMessage = '';
@@ -59,7 +60,7 @@ export class Booking {
       id: '5',
       name: 'Suite room with an additional be for a kid',
       description: '(1 wide bed and a small bed)',
-      pricePerNight: 0, // Price not shown in image
+      pricePerNight: 0,
       quantity: 0,
     },
   ];
@@ -89,6 +90,10 @@ export class Booking {
 
   get hasSelectedRooms(): boolean {
     return this.rooms.some((room) => room.quantity > 0);
+  }
+
+  get hasUnsavedChanges(): boolean {
+    return this.hasSelectedRooms && !this.successMessage;
   }
 
   incrementQuantity(room: Room): void {
@@ -143,5 +148,14 @@ export class Booking {
   clearMessages(): void {
     this.successMessage = '';
     this.errorMessage = '';
+  }
+
+  canDeactivate(): boolean {
+    if (this.hasUnsavedChanges) {
+      return confirm(
+        'You have unsaved changes. Are you sure you want to leave?'
+      );
+    }
+    return true;
   }
 }
