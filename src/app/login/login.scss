@@ -46,6 +46,10 @@ input:focus {
   border-color: #7ca13a;
 }
 
+input.error {
+  border-color: #e74c3c;
+}
+
 button[type="submit"] {
   background: #7ca13a;
   color: #fff;
@@ -59,12 +63,61 @@ button[type="submit"] {
   transition: background 0.2s;
 }
 
-button[type="submit"]:hover {
+button[type="submit"]:hover:not(:disabled) {
   background: #4a7c2c;
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .error {
   color: #d32f2f;
   font-size: 0.95rem;
   margin-top: 0.1rem;
+}
+
+.error-message {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.error-icon {
+  font-size: 1rem;
+}
+
+.error-message p {
+  color: #dc2626;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.close-error {
+  color: #dc2626;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+  margin-right: 0.5rem;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
