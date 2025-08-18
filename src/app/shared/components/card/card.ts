@@ -1,17 +1,13 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
-interface Hotel {
-  name: string;
-  image: string;
-  rating: number;
-  address: string;
-  city: string;
-}
+import { Hotel } from '../../models/hotel.model';
+import { RatingStarsPipe } from '../../pipes/rating-stars.pipe';
+import { TextTruncatePipe } from '../../pipes/text-truncate.pipe';
 
 @Component({
   selector: 'app-card',
-  imports: [],
   standalone: true,
+  imports: [RatingStarsPipe, TextTruncatePipe],
   templateUrl: './card.html',
   styleUrl: './card.scss',
 })
