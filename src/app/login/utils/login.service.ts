@@ -4,9 +4,7 @@ import { Observable, catchError, throwError, tap } from 'rxjs';
 
 import { LoginCredentials, AuthResponse, AuthError } from './login.model';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class LoginService {
   private baseUrl = 'http://localhost:3333/api/v1/auth';
   private readonly TOKEN_KEY = 'auth_token';

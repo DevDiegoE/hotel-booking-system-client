@@ -1,4 +1,3 @@
-import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 
 export interface CanDeactivateComponent {

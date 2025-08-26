@@ -15,11 +15,11 @@ import { CanDeactivateComponent } from '../shared/guards/form.guard';
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule],
+  providers: [LoginService],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login implements CanDeactivateComponent {
-  loginForm: FormGroup;
   submitted = false;
   loading = false;
   errorMessage = '';
@@ -27,13 +27,10 @@ export class Login implements CanDeactivateComponent {
   private loginService = inject(LoginService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
-
-  constructor() {
-    this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-    });
-  }
+  loginForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+  });
 
   get form() {
     return this.loginForm.controls;

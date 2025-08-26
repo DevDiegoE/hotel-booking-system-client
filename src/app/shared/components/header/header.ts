@@ -7,6 +7,7 @@ import { LoginService } from '../../../login/utils/login.service';
   selector: 'app-header',
   standalone: true,
   imports: [RouterModule],
+  providers: [LoginService],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
