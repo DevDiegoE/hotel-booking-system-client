@@ -33,7 +33,7 @@ export class HotelList {
   }
 
   onBookHotel(hotel: Hotel) {
-    this.router.navigate(['/booking']);
+    this.router.navigate(['/booking', hotel._id]);
   }
 
   retryLoad() {

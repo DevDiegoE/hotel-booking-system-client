@@ -1,156 +1,160 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+// file: booking.ts
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { map, shareReplay, switchMap } from 'rxjs';
 
 import { BookingService } from './utils/booking.service';
-import { Room, Promotion, BookingData } from './utils/booking.model';
+import {
+  CreateBookingRequest,
+  CreateBookingResponse,
+} from './utils/booking.model';
+import { Room } from '../shared/models/room.model';
+import { Promotion } from '../shared/models/promotion.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
+
 import { DateFormatPipe } from '../shared/pipes/date-format.pipe';
 import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { RatingStarsPipe } from '../shared/pipes/rating-stars.pipe';
 import { TextTruncatePipe } from '../shared/pipes/text-truncate.pipe';
 
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatNativeDateModule } from '@angular/material/core';
+import { FormsModule } from '@angular/forms';
+import { AsyncPipe } from '@angular/common';
+import { A } from '@angular/cdk/keycodes';
+
 @Component({
   selector: 'app-booking',
   standalone: true,
   imports: [
-    DateFormatPipe,
+    AsyncPipe,
     CurrencyFormatPipe,
     RatingStarsPipe,
     TextTruncatePipe,
+    FormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatNativeDateModule,
   ],
+  providers: [BookingService],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
 })
 export class Booking implements CanDeactivateComponent {
-  loading = false;
-  successMessage = '';
-  errorMessage = '';
+  private readonly bookingService = inject(BookingService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  hotelData = {
-    name: 'Hotel Conchitas',
-    location: 'Jardines de Santa Monica Coroico, La Paz - Bolivia',
-    rating: 5,
-    image: 'assets/hotel-conchitas.jpg',
+  hotelId$ = this.route.paramMap.pipe(
+    map((params) => params.get('hotelId') || ''),
+    shareReplay(1)
+  );
+
+  hotel$ = this.hotelId$.pipe(
+    switchMap((id) => this.bookingService.getHotelById(id)),
+    shareReplay(1)
+  );
+
+  rooms$ = this.hotelId$.pipe(
+    switchMap((id) => this.bookingService.getRoomsByHotelId(id)),
+    map((rooms) => rooms.map((room) => ({ ...room, quantity: 0 }))),
+    shareReplay(1)
+  );
+
+  promotions$ = this.bookingService.getAllPromotions().pipe(shareReplay(1));
+
+  today: Date = new Date();
+  arrivalDate: Date = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  departureDate: Date = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+
+  loading = false;
+  errorMessage = '';
+  successMessage = '';
+
+  readonly roomTypeNames: Record<Room['type'], string> = {
+    'single-1': 'Single Room (1 bed)',
+    'single-2': 'Single room for two persons (2 bed)',
+    'single-3': 'Single room for three persons (3 bed)',
+    'suite-2': 'Suite room for two persons only (1 wide bed)',
+    'suite-family':
+      'Suite room with an additional bed for a kid (1 wide bed and a small bed)',
   };
 
-  arrivalDate = new Date('2025-01-01');
-  departureDate = new Date('2025-01-03');
+  readonly promotionTypeNames: Record<Promotion['type'], string> = {
+    'age-discount': 'Minimum age',
+    'family-discount': 'Large families',
+  };
 
-  rooms: Room[] = [
-    {
-      id: '1',
-      name: 'Single Room',
-      description: '(1 bed)',
-      pricePerNight: 50,
-      quantity: 0,
-    },
-    {
-      id: '2',
-      name: 'Single room for two persons',
-      description: '(2 bed)',
-      pricePerNight: 70,
-      quantity: 0,
-    },
-    {
-      id: '3',
-      name: 'Single room for three persons',
-      description: '(3 bed)',
-      pricePerNight: 90,
-      quantity: 0,
-    },
-    {
-      id: '4',
-      name: 'Suite room for two persons only',
-      description: '(1 wide bed)',
-      pricePerNight: 65,
-      quantity: 0,
-    },
-    {
-      id: '5',
-      name: 'Suite room with an additional be for a kid',
-      description: '(1 wide bed and a small bed)',
-      pricePerNight: 0,
-      quantity: 0,
-    },
-  ];
-
-  promotions: Promotion[] = [
-    {
-      id: '1',
-      title: 'Minimum age',
-      description: '(Children under 5 years old will not be charged)',
-    },
-    {
-      id: '2',
-      title: 'Large families',
-      description:
-        '(a discount is offered if the number of adults is 8 or more)',
-    },
-  ];
-
-  private bookingService = inject(BookingService);
-  private router = inject(Router);
-
-  get totalPrice(): number {
-    return this.rooms.reduce((total, room) => {
-      return total + room.pricePerNight * room.quantity;
-    }, 0);
-  }
-
-  get hasSelectedRooms(): boolean {
-    return this.rooms.some((room) => room.quantity > 0);
-  }
-
-  get hasUnsavedChanges(): boolean {
-    return this.hasSelectedRooms && !this.successMessage;
-  }
-
-  getSelectedRoomsCount(): number {
-    return this.rooms.filter((room) => room.quantity > 0).length;
-  }
-
-  incrementQuantity(room: Room): void {
+  incrementQuantity(room: Room & { quantity: number }): void {
     room.quantity++;
   }
 
-  decrementQuantity(room: Room): void {
-    if (room.quantity > 0) {
-      room.quantity--;
-    }
+  decrementQuantity(room: Room & { quantity: number }): void {
+    if (room.quantity > 0) room.quantity--;
   }
 
-  onBook(): void {
-    if (!this.hasSelectedRooms) {
-      this.errorMessage = 'Por favor seleccione al menos una habitación.';
+  private calculateDays(): number {
+    const timeDiff = this.departureDate.getTime() - this.arrivalDate.getTime();
+    return Math.ceil(timeDiff / (1000 * 3600 * 24));
+  }
+
+  onBook(rooms: (Room & { quantity: number })[]): void {
+    const selectedRoom = rooms.find((r) => r.quantity > 0);
+    if (!selectedRoom?._id) {
+      this.errorMessage = 'Invalid room selection';
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    const validationError = this.bookingService.validateDateRange(
+      this.arrivalDate,
+      this.departureDate
+    );
+    if (validationError) {
+      this.errorMessage = validationError;
+      return;
+    }
 
-    const bookingData: BookingData = {
-      hotelId: '1',
-      hotelName: this.hotelData.name,
-      location: this.hotelData.location,
-      rating: this.hotelData.rating,
-      arrivalDate: this.arrivalDate.toISOString(),
-      departureDate: this.departureDate.toISOString(),
-      rooms: this.rooms.filter((room) => room.quantity > 0),
-      totalPrice: this.totalPrice,
+    const guestsCount =
+      (selectedRoom.capacity ||
+        this.bookingService.getRoomCapacity(selectedRoom.type)) *
+      selectedRoom.quantity;
+
+    const bookingRequest: CreateBookingRequest = {
+      userId: this.getCurrentUserId(),
+      hotelId: selectedRoom.hotelId,
+      roomId: selectedRoom._id,
+      checkInDate: this.arrivalDate,
+      checkOutDate: this.departureDate,
+      totalPrice: this.bookingService.calculateTotalPrice(
+        selectedRoom,
+        this.calculateDays()
+      ),
+      guests: { type: 'adult', count: guestsCount },
     };
 
-    this.bookingService.createBooking(bookingData).subscribe({
-      next: (response) => {
+    this.loading = true;
+    this.bookingService.createBooking(bookingRequest).subscribe({
+      next: (res: CreateBookingResponse) => {
         this.loading = false;
-        this.successMessage = response.message;
+        this.successMessage = `Booking successful! ID: ${res._id}`;
       },
-      error: (error) => {
+      error: () => {
         this.loading = false;
-        this.errorMessage = 'Error creating booking. Please try again.';
-        console.error('Booking error:', error);
+        this.errorMessage = 'Error creating booking';
       },
     });
+  }
+
+  private getCurrentUserId(): string {
+    return localStorage.getItem('user_id') || 'user123';
   }
 
   goBack(): void {
@@ -163,11 +167,6 @@ export class Booking implements CanDeactivateComponent {
   }
 
   canDeactivate(): boolean {
-    if (this.hasUnsavedChanges) {
-      return confirm(
-        'You have unsaved changes. Are you sure you want to leave?'
-      );
-    }
-    return true;
+    return this.successMessage === '' || confirm('You have unsaved changes. Leave anyway?');
   }
 }

@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Observable, catchError, throwError } from 'rxjs';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 import { Hotel } from '../../shared/models/hotel.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class HotelListService {
-  private baseUrl = 'http://localhost:3333/api/v1/hotels';
+  private apiUrl = environment.apiUrl;
   constructor(private http: HttpClient) {}
 
   getHotels(): Observable<Hotel[]> {
-    return this.http.get<Hotel[]>(this.baseUrl);
+    return this.http.get<Hotel[]>(`${this.apiUrl}/hotels`);
   }
 }

@@ -1,7 +1,10 @@
 export interface Hotel {
+  _id?: string;
   name: string;
-  imageUrl: string;
   location: string;
   description: string;
   rating: number;
-}
+  imageUrl?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+};

@@ -9,6 +9,6 @@ export const routes: Routes = [
     { path: '', component: Home },
     { path: 'home', redirectTo: '', pathMatch: 'full' },
     { path: 'login', component: Login, canDeactivate: [FormGuard] },
-    { path: 'booking', component: Booking, canDeactivate: [FormGuard] },
+    { path: 'booking/:hotelId', component: Booking, canDeactivate: [FormGuard] },
     { path: '**', component: NotFound },
 ];

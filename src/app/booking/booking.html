@@ -1,171 +1,105 @@
 <div class="booking-page">
+    @if (hotel$ | async; as hotel) {
     <div class="hero-banner">
-        <img [src]="hotelData.image" [alt]="hotelData.name" class="hotel-image" />
+        <img [src]="hotel.imageUrl" [alt]="hotel.name" class="hotel-image" />
     </div>
 
     <div class="hotel-info">
         <div class="hotel-details">
-            <h1 class="hotel-name">{{ hotelData.name | textTruncate:30 }}</h1>
+            <h1 class="hotel-name">{{ hotel.name | textTruncate:30 }}</h1>
             <div class="hotel-location">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                        d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-                    <circle cx="12" cy="10" r="3" />
-                </svg>
-                <span>{{ hotelData.location | textTruncate:40 }}</span>
+                <span>{{ hotel.location | textTruncate:40 }}</span>
             </div>
         </div>
         <div class="hotel-rating">
-            <span class="rating-number">{{ hotelData.rating }}</span>
-            <div class="stars">
-                {{ hotelData.rating | ratingStars }}
-            </div>
+            <span class="rating-number">{{ hotel.rating }}</span>
+            <div class="stars">{{ hotel.rating | ratingStars }}</div>
         </div>
     </div>
+    }
 
     <div class="booking-date-section">
         <h3>Booking Date</h3>
         <div class="date-info">
-            <div class="date-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                        d="M17.8 19.2 16 11l3.5-3.5C21 6 21 4 19 4c-1.5 0-2 1-2.5 2L14 8 5.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 2.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-                </svg>
-                <span>Arrival {{ arrivalDate | dateFormat:'long' }}</span>
-            </div>
-            <div class="date-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                </svg>
-                <span>Departure {{ departureDate | dateFormat:'long' }}</span>
-            </div>
+            <mat-form-field appearance="outline">
+                <mat-label>Arrival Date</mat-label>
+                <input matInput [matDatepicker]="picker1" [(ngModel)]="arrivalDate" [min]="today" />
+                <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+                <mat-datepicker #picker1></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Departure Date</mat-label>
+                <input matInput [matDatepicker]="picker2" [(ngModel)]="departureDate" [min]="arrivalDate" />
+                <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+                <mat-datepicker #picker2></mat-datepicker>
+            </mat-form-field>
         </div>
     </div>
 
     @if (successMessage) {
     <div class="success-message" (click)="clearMessages()">
-        <div class="success-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-book-check-icon lucide-book-check">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-                <path d="m9 9.5 2 2 4-4" />
-            </svg></div>
         <p>{{ successMessage }}</p>
-        <span class="close-success">×</span>
     </div>
     }
 
     @if (errorMessage) {
     <div class="error-message" (click)="clearMessages()">
-        <div class="error-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-triangle-alert-icon lucide-triangle-alert">
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-                <path d="M12 9v4" />
-                <path d="M12 17h.01" />
-            </svg></div>
         <p>{{ errorMessage }}</p>
-        <span class="close-error">×</span>
     </div>
     }
 
     <div class="main-content">
         <div class="rooms-section">
             <h3>Rooms</h3>
+            @if (rooms$ | async; as rooms) {
             <div class="rooms-list">
-                @for (room of rooms; track room.id) {
+                @for (room of rooms; track room.type) {
                 <div class="room-item">
                     <div class="room-info">
-                        <div class="room-name">{{ room.name | textTruncate:35 }} {{ room.description }}</div>
-                        @if (room.pricePerNight > 0) {
-                        <div class="room-price">{{ room.pricePerNight | currencyFormat:'USD' }} per night</div>
-                        }
+                        <div class="room-name">{{ roomTypeNames[room.type] }}</div>
+                        <div class="room-price">
+                            {{ room.basePrice | currencyFormat:'USD' }}
+                        </div>
+                        <div class="room-capacity">
+                            Capacity: {{ room.capacity }} person(s)
+                        </div>
+                        <div class="room-amenities">
+                            Amenities: {{ room.amenities.join(', ') }}
+                        </div>
                     </div>
                     <div class="quantity-selector">
-                        <button class="quantity-btn" (click)="decrementQuantity(room)"
-                            [disabled]="room.quantity === 0">-</button>
+                        <button class="quantity-btn" (click)="decrementQuantity(room)" [disabled]="room.quantity === 0">
+                            -
+                        </button>
                         <span class="quantity-display">{{ room.quantity }}</span>
-                        <button class="quantity-btn" (click)="incrementQuantity(room)">+</button>
+                        <button class="quantity-btn" (click)="incrementQuantity(room)">
+                            +
+                        </button>
                     </div>
                 </div>
                 }
+                <button class="btn-book" (click)="onBook(rooms)" [disabled]="loading">
+                    {{ loading ? 'Booking...' : 'Book Now' }}
+                </button>
             </div>
+            }
         </div>
 
         <div class="promotions-section">
             <h3>Promotions</h3>
+            @if (promotions$ | async; as promotions) {
             <div class="promotions-list">
-                @for (promotion of promotions; track promotion.id) {
+                @for (promotion of promotions; track promotion.name) {
                 <div class="promotion-item">
-                    <div class="checkmark">✓</div>
-                    <div class="promotion-content">
-                        <div class="promotion-title">{{ promotion.title | textTruncate:25 }}</div>
-                        <div class="promotion-description">{{ promotion.description | textTruncate:60 }}</div>
+                    <div class="promotion-title">{{ promotion.name }}</div>
+                    <div class="promotion-description">
+                        {{ promotion.description }}
                     </div>
                 </div>
                 }
             </div>
-        </div>
-
-        <div class="booking-summary">
-            <div class="summary-header">
-                <h3>Booking Summary</h3>
-            </div>
-            <div class="summary-content">
-                <div class="summary-item">
-                    <span>Hotel:</span>
-                    <span>{{ hotelData.name | textTruncate:25 }}</span>
-                </div>
-                <div class="summary-item">
-                    <span>Check-in:</span>
-                    <span>{{ arrivalDate | dateFormat:'short' }}</span>
-                </div>
-                <div class="summary-item">
-                    <span>Check-out:</span>
-                    <span>{{ departureDate | dateFormat:'short' }}</span>
-                </div>
-                <div class="summary-item">
-                    <span>Selected Rooms:</span>
-                    <span>{{ getSelectedRoomsCount() }}</span>
-                </div>
-                <div class="summary-total">
-                    <span>Total Price:</span>
-                    <span class="total-amount">{{ totalPrice | currencyFormat:'USD' }}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="action-buttons">
-            <button class="btn-secondary" (click)="goBack()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 12H5" />
-                    <path d="M12 19l-7-7 7-7" />
-                </svg>
-                Back
-            </button>
-            <button class="btn-primary" (click)="onBook()" [disabled]="!hasSelectedRooms || loading">
-                @if (loading) {
-                <svg class="loading-spinner" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                </svg>
-                } @else {
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 12l2 2 4-4" />
-                    <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z" />
-                </svg>
-                }
-                {{ loading ? 'Booking...' : 'Book Now' }}
-            </button>
+            }
         </div>
     </div>
 </div>
