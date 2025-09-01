@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 
 import { LoginService } from '../../../login/utils/login.service';
@@ -10,6 +10,7 @@ import { LoginService } from '../../../login/utils/login.service';
   providers: [LoginService],
   templateUrl: './header.html',
   styleUrl: './header.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
   private loginService = inject(LoginService);
