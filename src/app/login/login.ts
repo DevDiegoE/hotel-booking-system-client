@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   FormBuilder,
@@ -10,12 +10,16 @@ import {
 import { LoginService } from './utils/login.service';
 import { LoginCredentials } from './utils/login.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
+import { ValidationService } from '../shared/services/validation.service';
+import { ErrorHandlerService } from '../shared/services/error-handler.service';
+import { VALIDATION_RULES } from '../shared/config/constants';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule],
-  providers: [LoginService],
+  providers: [LoginService, ErrorHandlerService, ValidationService],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -27,9 +31,18 @@ export class Login implements CanDeactivateComponent {
   private loginService = inject(LoginService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
+  private validationService = inject(ValidationService);
+  private errorHandler = inject(ErrorHandlerService);
+
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(VALIDATION_RULES.MIN_PASSWORD_LENGTH),
+      ],
+    ],
   });
 
   get form() {
@@ -42,9 +55,24 @@ export class Login implements CanDeactivateComponent {
 
   onSubmit() {
     this.submitted = true;
-    this.errorMessage = '';
+    this.errorHandler.clearError();
 
     if (this.loginForm.invalid) {
+      return;
+    }
+
+    const email = this.loginForm.get('email')?.value;
+    const password = this.loginForm.get('password')?.value;
+
+    if (!this.validationService.validateEmail(email)) {
+      this.errorHandler.setError('Please enter a valid email address');
+      return;
+    }
+
+    const passwordValidation =
+      this.validationService.validatePassword(password);
+    if (passwordValidation) {
+      this.errorHandler.setError(passwordValidation);
       return;
     }
 
@@ -60,13 +88,14 @@ export class Login implements CanDeactivateComponent {
       error: (error) => {
         console.error('Login error:', error);
         this.loading = false;
-        this.errorMessage = error.message || 'Login failed. Please try again.';
+        const errorMessage = this.errorHandler.handleApiError(error);
+        this.errorHandler.setError(errorMessage);
       },
     });
   }
 
   clearError() {
-    this.errorMessage = '';
+    this.errorHandler.clearError();
   }
 
   canDeactivate(): boolean {
