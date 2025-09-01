@@ -17,11 +17,25 @@
     }
 
     @if (!($error | async)) {
+    @defer (on viewport) {
     <div class="hotel-list-grid">
         @for(hotel of ($hotels | async); track hotel) {
         <app-hotel-details [hotel]="hotel" (bookHotel)="onBookHotel($event)">
         </app-hotel-details>
         }
     </div>
+    } @placeholder {
+    <div class="hotel-list-placeholder">
+        <p>Loading hotels...</p>
+    </div>
+    } @loading {
+    <div class="hotel-list-loading">
+        <p>Loading hotels...</p>
+    </div>
+    } @error {
+    <div class="hotel-list-error">
+        <p>Failed to load hotels</p>
+    </div>
+    }
     }
 </div>
