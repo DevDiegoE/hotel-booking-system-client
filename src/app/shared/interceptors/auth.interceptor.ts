@@ -8,6 +8,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { STORAGE_KEYS } from '../config/constants';
 
 export function AuthInterceptor(
   request: HttpRequest<unknown>,
@@ -15,7 +16,7 @@ export function AuthInterceptor(
 ): Observable<HttpEvent<unknown>> {
   const router = inject(Router);
 
-  const token = localStorage.getItem('auth_token');
+  const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
 
   if (token) {
     request = request.clone({
@@ -28,7 +29,8 @@ export function AuthInterceptor(
   return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
-        localStorage.removeItem('auth_token');
+        localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.USER_ID);
         router.navigate(['/login']);
       }
       return throwError(() => error);

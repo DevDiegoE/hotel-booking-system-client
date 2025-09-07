@@ -23,14 +23,16 @@
         <div class="date-info">
             <mat-form-field appearance="outline">
                 <mat-label>Arrival Date</mat-label>
-                <input matInput [matDatepicker]="picker1" [(ngModel)]="arrivalDate" [min]="today" />
+                <input matInput [matDatepicker]="picker1" [(ngModel)]="arrivalDate" [min]="today"
+                    (dateChange)="onDateChange()" />
                 <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
                 <mat-datepicker #picker1></mat-datepicker>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
                 <mat-label>Departure Date</mat-label>
-                <input matInput [matDatepicker]="picker2" [(ngModel)]="departureDate" [min]="arrivalDate" />
+                <input matInput [matDatepicker]="picker2" [(ngModel)]="departureDate" [min]="arrivalDate"
+                    (dateChange)="onDateChange()" />
                 <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
                 <mat-datepicker #picker2></mat-datepicker>
             </mat-form-field>
@@ -50,70 +52,116 @@
     }
 
     <div class="main-content">
-        <div class="rooms-section">
-            <h3>Rooms</h3>
-            @if (rooms$ | async; as rooms) {
-            <div class="rooms-list">
-                @for (room of rooms; track room.type) {
-                <div class="room-item">
-                    <div class="room-info">
-                        <div class="room-name">{{ roomTypeNames[room.type] }}</div>
-                        <div class="room-price">
-                            {{ room.basePrice | currencyFormat:'USD' }}
+        <div class="left-section">
+            <div class="rooms-section">
+                <h3>Rooms</h3>
+                @if (rooms$ | async; as rooms) {
+                <div class="rooms-list">
+                    @for (room of rooms; track room.type) {
+                    <div class="room-item" [class.unavailable]="!isRoomAvailable(room.type)">
+                        <div class="room-info">
+                            <div class="room-name">{{ roomTypeNames[room.type] }}</div>
+                            <div class="room-price">
+                                {{ room.basePrice | currencyFormat:'USD' }}
+                            </div>
+                            <div class="room-capacity">
+                                Capacity: {{ room.capacity }} person(s)
+                            </div>
+                            <div class="room-amenities">
+                                Amenities: {{ room.amenities.join(', ') }}
+                            </div>
+                            <div class="room-availability">
+                                @if (isRoomAvailable(room.type)) {
+                                <span class="available">{{ getAvailableCount(room.type) }} available</span>
+                                } @else {
+                                <span class="not-available">Not available for selected dates</span>
+                                }
+                            </div>
                         </div>
-                        <div class="room-capacity">
-                            Capacity: {{ room.capacity }} person(s)
-                        </div>
-                        <div class="room-amenities">
-                            Amenities: {{ room.amenities.join(', ') }}
+                        <div class="quantity-selector">
+                            <button class="quantity-btn" (click)="decrementQuantity(room)"
+                                [disabled]="room.quantity === 0">
+                                -
+                            </button>
+                            <span class="quantity-display">{{ room.quantity }}</span>
+                            <button class="quantity-btn" (click)="incrementQuantity(room)"
+                                [disabled]="!canIncrement(room)">
+                                +
+                            </button>
                         </div>
                     </div>
-                    <div class="quantity-selector">
-                        <button class="quantity-btn" (click)="decrementQuantity(room)" [disabled]="room.quantity === 0">
-                            -
-                        </button>
-                        <span class="quantity-display">{{ room.quantity }}</span>
-                        <button class="quantity-btn" (click)="incrementQuantity(room)">
-                            +
-                        </button>
-                    </div>
+                    }
                 </div>
                 }
+            </div>
+
+            <div class="guests-section">
+                <h3>Guests</h3>
+                <div class="guest-controls">
+                    <label for="guest-count">Number of guests:</label>
+                    <input type="number" id="guest-count" [value]="guests.count"
+                        (input)="updateGuestCount(+$event.target.value)" min="1" max="20" />
+                </div>
+            </div>
+
+            <div class="booking-actions">
+                @if (rooms$ | async; as rooms) {
                 <button class="btn-book" (click)="onBook(rooms)" [disabled]="loading">
                     {{ loading ? 'Booking...' : 'Book Now' }}
                 </button>
+                }
             </div>
-            }
         </div>
 
-        <div class="promotions-section">
-            <h3>Promotions</h3>
-            @defer (on viewport) {
-            @if (promotions$ | async; as promotions) {
-            <div class="promotions-list">
-                @for (promotion of promotions; track promotion.name) {
-                <div class="promotion-item">
-                    <div class="promotion-title">{{ promotion.name }}</div>
-                    <div class="promotion-description">
-                        {{ promotion.description }}
+        <div class="right-section">
+            <div class="promotions-section">
+                <h3>Promotions</h3>
+                @defer (on viewport) {
+                @if (promotions$ | async; as promotions) {
+                <div class="promotions-list">
+                    @for (promotion of promotions; track promotion.name) {
+                    <div class="promotion-item" [class.applied]="isPromotionApplied(promotion._id || '')">
+                        <div class="promotion-checkbox">
+                            <input type="checkbox" [checked]="isPromotionApplied(promotion._id || '')" [disabled]="true"
+                                [id]="'promotion-' + promotion._id" />
+                            <label [for]="'promotion-' + promotion._id"></label>
+                        </div>
+                        <div class="promotion-content">
+                            <div class="promotion-title">
+                                {{ promotion.name }}
+                                <span class="promotion-discount" *ngIf="promotion.discountPercentage > 0">
+                                    -{{ promotion.discountPercentage }}%
+                                </span>
+                            </div>
+                            <div class="promotion-description">
+                                {{ promotion.description }}
+                            </div>
+                            <div class="promotion-status" *ngIf="isPromotionApplied(promotion._id || '')">
+                                ✓ Applied automatically
+                            </div>
+                            <div class="promotion-status not-applied"
+                                *ngIf="!isPromotionApplied(promotion._id || '') && getTotalRoomsSelected() > 0">
+                                {{ getPromotionStatusMessage(promotion) }}
+                            </div>
+                        </div>
                     </div>
+                    }
+                </div>
+                }
+                } @placeholder {
+                <div class="promotions-placeholder">
+                    <p>Loading promotions...</p>
+                </div>
+                } @loading {
+                <div class="promotions-loading">
+                    <p>Loading promotions...</p>
+                </div>
+                } @error {
+                <div class="promotions-error">
+                    <p>Failed to load promotions</p>
                 </div>
                 }
             </div>
-            }
-            } @placeholder {
-            <div class="promotions-placeholder">
-                <p>Loading promotions...</p>
-            </div>
-            } @loading {
-            <div class="promotions-loading">
-                <p>Loading promotions...</p>
-            </div>
-            } @error {
-            <div class="promotions-error">
-                <p>Failed to load promotions</p>
-            </div>
-            }
         </div>
     </div>
 </div>

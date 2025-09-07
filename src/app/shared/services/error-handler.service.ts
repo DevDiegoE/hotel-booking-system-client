@@ -88,6 +88,10 @@ export class ErrorHandlerService {
       return 'Server error. Please try again later.';
     }
 
+    if (error.error?.error && error.error?.message) {
+      return error.error.error;
+    }
+
     return (
       error.error?.message || error.message || 'An unexpected error occurred.'
     );

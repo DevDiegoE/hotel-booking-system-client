@@ -60,4 +60,19 @@ export class BookingService {
   getAllPromotions(): Observable<Promotion[]> {
     return this.http.get<Promotion[]>(`${this.apiUrl}/promotions`);
   }
+
+  checkRoomAvailability(
+    hotelId: string,
+    checkInDate: Date,
+    checkOutDate: Date
+  ): Observable<{ [roomType: string]: number }> {
+    const params = {
+      checkInDate: checkInDate.toISOString(),
+      checkOutDate: checkOutDate.toISOString(),
+    };
+    return this.http.get<{ [roomType: string]: number }>(
+      `${this.apiUrl}/bookings/availability/${hotelId}`,
+      { params }
+    );
+  }
 }

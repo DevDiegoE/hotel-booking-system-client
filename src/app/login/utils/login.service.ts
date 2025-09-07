@@ -2,14 +2,15 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, throwError, tap } from 'rxjs';
 
-import { LoginCredentials, AuthResponse, AuthError } from './login.model';
+import { LoginCredentials, AuthResponse } from './login.model';
+import { JwtService } from '../../shared/services/jwt.service';
+import { STORAGE_KEYS } from '../../shared/config/constants';
 
 @Injectable()
 export class LoginService {
   private baseUrl = 'http://localhost:3333/api/v1/auth';
-  private readonly TOKEN_KEY = 'auth_token';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private jwtService: JwtService) {}
 
   login(credentials: LoginCredentials): Observable<AuthResponse> {
     return this.http
@@ -17,6 +18,7 @@ export class LoginService {
       .pipe(
         tap((response) => {
           this.setToken(response.token);
+          this.setUserIdFromToken(response.token);
         }),
         catchError((error: HttpErrorResponse) => {
           let errorMessage = 'Login failed';
@@ -45,6 +47,7 @@ export class LoginService {
       .pipe(
         tap((response) => {
           this.setToken(response.token);
+          this.setUserIdFromToken(response.token);
         }),
         catchError((error: HttpErrorResponse) => {
           let errorMessage = 'Registration failed';
@@ -63,7 +66,8 @@ export class LoginService {
   }
 
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.USER_ID);
   }
 
   isAuthenticated(): boolean {
@@ -71,10 +75,21 @@ export class LoginService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    return localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
   }
 
   private setToken(token: string): void {
-    localStorage.setItem(this.TOKEN_KEY, token);
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+  }
+
+  private setUserIdFromToken(token: string): void {
+    const userId = this.jwtService.getUserIdFromToken(token);
+    if (userId) {
+      localStorage.setItem(STORAGE_KEYS.USER_ID, userId);
+    }
+  }
+
+  getUserId(): string | null {
+    return localStorage.getItem(STORAGE_KEYS.USER_ID);
   }
 }

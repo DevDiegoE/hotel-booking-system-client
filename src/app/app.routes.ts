@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { Home } from './home/home';
 import { NotFound } from './shared/components/not-found/not-found';
 import { FormGuard } from './shared/guards/form.guard';
+import { AuthGuard } from './shared/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -14,6 +15,7 @@ export const routes: Routes = [
   {
     path: 'booking/:hotelId',
     loadComponent: () => import('./booking/booking').then((m) => m.Booking),
+    canActivate: [AuthGuard],
     canDeactivate: [FormGuard],
   },
   { path: '**', component: NotFound },

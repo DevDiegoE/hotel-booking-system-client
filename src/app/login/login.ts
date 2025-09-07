@@ -23,7 +23,7 @@ import { VALIDATION_RULES } from '../shared/config/constants';
   selector: 'app-login',
   standalone: true,
   imports: [ReactiveFormsModule],
-  providers: [LoginService, ErrorHandlerService, ValidationService],
+  providers: [ErrorHandlerService, ValidationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './login.scss',
