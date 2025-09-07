@@ -1,4 +1,10 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Card } from '../card/card';
 import { Hotel } from '../../models/hotel.model';
 
@@ -8,6 +14,7 @@ import { Hotel } from '../../models/hotel.model';
   standalone: true,
   templateUrl: './hotel-details.html',
   styleUrl: './hotel-details.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HotelDetails {
   @Input() hotel!: Hotel;

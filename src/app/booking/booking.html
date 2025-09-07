@@ -88,6 +88,7 @@
 
         <div class="promotions-section">
             <h3>Promotions</h3>
+            @defer (on viewport) {
             @if (promotions$ | async; as promotions) {
             <div class="promotions-list">
                 @for (promotion of promotions; track promotion.name) {
@@ -98,6 +99,19 @@
                     </div>
                 </div>
                 }
+            </div>
+            }
+            } @placeholder {
+            <div class="promotions-placeholder">
+                <p>Loading promotions...</p>
+            </div>
+            } @loading {
+            <div class="promotions-loading">
+                <p>Loading promotions...</p>
+            </div>
+            } @error {
+            <div class="promotions-error">
+                <p>Failed to load promotions</p>
             </div>
             }
         </div>

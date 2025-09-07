@@ -1,9 +1,4 @@
-// file: booking.ts
-import {
-  Component,
-  ChangeDetectionStrategy,
-  inject,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { map, shareReplay, switchMap } from 'rxjs';
 
@@ -27,7 +22,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
-import { A } from '@angular/cdk/keycodes';
+
+import { ValidationService } from '../shared/services/validation.service';
+import { UtilityService } from '../shared/services/utility.service';
+import { ErrorHandlerService } from '../shared/services/error-handler.service';
+import {
+  ROOM_TYPES,
+  ROOM_CAPACITY,
+  STORAGE_KEYS,
+} from '../shared/config/constants';
 
 @Component({
   selector: 'app-booking',
@@ -43,7 +46,7 @@ import { A } from '@angular/cdk/keycodes';
     MatInputModule,
     MatNativeDateModule,
   ],
-  providers: [BookingService],
+  providers: [BookingService, ErrorHandlerService, ValidationService, UtilityService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './booking.html',
   styleUrl: './booking.scss',
@@ -52,6 +55,9 @@ export class Booking implements CanDeactivateComponent {
   private readonly bookingService = inject(BookingService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly validationService = inject(ValidationService);
+  private readonly utilityService = inject(UtilityService);
+  private readonly errorHandler = inject(ErrorHandlerService);
 
   hotelId$ = this.route.paramMap.pipe(
     map((params) => params.get('hotelId') || ''),
@@ -79,52 +85,48 @@ export class Booking implements CanDeactivateComponent {
   errorMessage = '';
   successMessage = '';
 
-  readonly roomTypeNames: Record<Room['type'], string> = {
-    'single-1': 'Single Room (1 bed)',
-    'single-2': 'Single room for two persons (2 bed)',
-    'single-3': 'Single room for three persons (3 bed)',
-    'suite-2': 'Suite room for two persons only (1 wide bed)',
-    'suite-family':
-      'Suite room with an additional bed for a kid (1 wide bed and a small bed)',
-  };
-
-  readonly promotionTypeNames: Record<Promotion['type'], string> = {
-    'age-discount': 'Minimum age',
-    'family-discount': 'Large families',
-  };
+  readonly roomTypeNames = ROOM_TYPES;
+  readonly roomCapacity = ROOM_CAPACITY;
 
   incrementQuantity(room: Room & { quantity: number }): void {
-    room.quantity++;
+    const validation = this.validationService.validateRoomQuantity(
+      room.quantity + 1
+    );
+    if (!validation) {
+      room.quantity++;
+    } else {
+      this.errorHandler.addError(validation, 'warning');
+    }
   }
 
   decrementQuantity(room: Room & { quantity: number }): void {
-    if (room.quantity > 0) room.quantity--;
-  }
-
-  private calculateDays(): number {
-    const timeDiff = this.departureDate.getTime() - this.arrivalDate.getTime();
-    return Math.ceil(timeDiff / (1000 * 3600 * 24));
+    if (room.quantity > 0) {
+      room.quantity--;
+    }
   }
 
   onBook(rooms: (Room & { quantity: number })[]): void {
     const selectedRoom = rooms.find((r) => r.quantity > 0);
     if (!selectedRoom?._id) {
-      this.errorMessage = 'Invalid room selection';
+      this.errorHandler.setError('Invalid room selection');
       return;
     }
 
-    const validationError = this.bookingService.validateDateRange(
+    const validationError = this.validationService.validateDateRange(
       this.arrivalDate,
       this.departureDate
     );
     if (validationError) {
-      this.errorMessage = validationError;
+      this.errorHandler.setError(validationError);
       return;
     }
 
+    const days = this.utilityService.calculateDays(
+      this.arrivalDate,
+      this.departureDate
+    );
     const guestsCount =
-      (selectedRoom.capacity ||
-        this.bookingService.getRoomCapacity(selectedRoom.type)) *
+      (selectedRoom.capacity || this.roomCapacity[selectedRoom.type]) *
       selectedRoom.quantity;
 
     const bookingRequest: CreateBookingRequest = {
@@ -133,10 +135,7 @@ export class Booking implements CanDeactivateComponent {
       roomId: selectedRoom._id,
       checkInDate: this.arrivalDate,
       checkOutDate: this.departureDate,
-      totalPrice: this.bookingService.calculateTotalPrice(
-        selectedRoom,
-        this.calculateDays()
-      ),
+      totalPrice: this.utilityService.calculateTotalPrice(selectedRoom, days),
       guests: { type: 'adult', count: guestsCount },
     };
 
@@ -145,16 +144,18 @@ export class Booking implements CanDeactivateComponent {
       next: (res: CreateBookingResponse) => {
         this.loading = false;
         this.successMessage = `Booking successful! ID: ${res._id}`;
+        this.errorHandler.clearError();
       },
-      error: () => {
+      error: (error) => {
         this.loading = false;
-        this.errorMessage = 'Error creating booking';
+        const errorMessage = this.errorHandler.handleApiError(error);
+        this.errorHandler.setError(errorMessage);
       },
     });
   }
 
   private getCurrentUserId(): string {
-    return localStorage.getItem('user_id') || 'user123';
+    return localStorage.getItem(STORAGE_KEYS.USER_ID) || 'user123';
   }
 
   goBack(): void {
@@ -163,10 +164,13 @@ export class Booking implements CanDeactivateComponent {
 
   clearMessages(): void {
     this.successMessage = '';
-    this.errorMessage = '';
+    this.errorHandler.clearError();
   }
 
   canDeactivate(): boolean {
-    return this.successMessage === '' || confirm('You have unsaved changes. Leave anyway?');
+    return (
+      this.successMessage === '' ||
+      confirm('You have unsaved changes. Leave anyway?')
+    );
   }
 }
