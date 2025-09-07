@@ -1,4 +1,9 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
   FormBuilder,
@@ -27,12 +32,21 @@ export class Login implements CanDeactivateComponent {
   submitted = false;
   loading = false;
   errorMessage = '';
+  loginSuccessful = false;
 
   private loginService = inject(LoginService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private validationService = inject(ValidationService);
   private errorHandler = inject(ErrorHandlerService);
+  private cdr = inject(ChangeDetectorRef);
+
+  constructor() {
+    this.errorHandler.getCurrentError().subscribe((error) => {
+      this.errorMessage = error;
+      this.cdr.markForCheck();
+    });
+  }
 
   loginForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -50,7 +64,7 @@ export class Login implements CanDeactivateComponent {
   }
 
   get hasUnsavedChanges(): boolean {
-    return this.loginForm.dirty && !this.loading;
+    return this.loginForm.dirty && !this.loading && !this.loginSuccessful;
   }
 
   onSubmit() {
@@ -77,17 +91,22 @@ export class Login implements CanDeactivateComponent {
     }
 
     this.loading = true;
+    this.cdr.markForCheck();
+
     const credentials: LoginCredentials = this.loginForm.value;
 
     this.loginService.login(credentials).subscribe({
       next: (response) => {
         console.log('Login successful:', response);
         this.loading = false;
+        this.loginSuccessful = true;
+        this.cdr.markForCheck();
         this.router.navigate(['/']);
       },
       error: (error) => {
         console.error('Login error:', error);
         this.loading = false;
+        this.cdr.markForCheck();
         const errorMessage = this.errorHandler.handleApiError(error);
         this.errorHandler.setError(errorMessage);
       },
@@ -96,6 +115,7 @@ export class Login implements CanDeactivateComponent {
 
   clearError() {
     this.errorHandler.clearError();
+    this.cdr.markForCheck();
   }
 
   canDeactivate(): boolean {
