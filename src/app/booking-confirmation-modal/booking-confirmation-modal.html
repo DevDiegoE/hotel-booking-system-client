@@ -1,0 +1,133 @@
+@if (isVisible && bookingData) {
+<div class="modal-backdrop" (click)="onModalClick($event)">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">Booking Details</h2>
+            <button class="close-button" (click)="onCancelBooking()" type="button">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Booking Date Section -->
+            <div class="booking-date-section">
+                <h3>Booking Date</h3>
+                <div class="date-info">
+                    <div class="date-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"></path>
+                            <path d="M5 7h14v2H5z"></path>
+                            <path d="M5 3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5z"></path>
+                        </svg>
+                        <span class="label">Arrival</span>
+                        <span class="date">{{ formatDate(bookingData.checkInDate) }}</span>
+                    </div>
+                    <div class="date-separator">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12,5 19,12 12,19"></polyline>
+                        </svg>
+                    </div>
+                    <div class="date-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"></path>
+                            <path d="M5 7h14v2H5z"></path>
+                            <path d="M5 3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5z"></path>
+                        </svg>
+                        <span class="label">Departure</span>
+                        <span class="date">{{ formatDate(bookingData.checkOutDate) }}</span>
+                    </div>
+                </div>
+                <div class="nights-info">
+                    {{ calculateNights() }} night{{ calculateNights() === 1 ? '' : 's' }}
+                </div>
+            </div>
+
+            <!-- Hotel and Room Details -->
+            <div class="booking-details-section">
+                <div class="detail-row">
+                    <span class="label">Hotel:</span>
+                    <span class="value">{{ bookingData.hotelName }}</span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Room{{ getTotalRooms() > 1 ? 's' : '' }}:</span>
+                    <div class="rooms-list">
+                        @for (selection of bookingData.roomSelections; track selection.roomType) {
+                        <div class="room-item">
+                            {{ selection.quantity }}x {{ getRoomTypeName(selection.roomType) }}
+                        </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Guests:</span>
+                    <span class="value">
+                        {{ bookingData.guests.count }} {{ bookingData.guests.type === 'adult' ? 'Adult' : 'Child' }}{{
+                        bookingData.guests.count > 1 ? 's' : '' }}
+                    </span>
+                </div>
+
+                <div class="detail-row total-price">
+                    <span class="label">Total Price:</span>
+                    <span class="value price">{{ bookingData.totalPrice | currencyFormat:'USD' }}</span>
+                </div>
+            </div>
+
+            <!-- Booking For Section -->
+            <div class="booking-for-section">
+                <h3>Booking for: {{ email || bookingData.userName }}</h3>
+            </div>
+
+            <!-- Cancellation Policy -->
+            <div class="policy-section">
+                <h3>Booking Cancellation Policy</h3>
+                <div class="policy-content">
+                    <ul class="policy-list">
+                        <li>A reservation can be cancelled three days prior to the reservation date.</li>
+                        <li>If you attempt to cancel an existing reservation and the cancellation date has expired, the
+                            transaction will be rejected and you will be forced to cover all payments.</li>
+                        <li>Refunds will be processed within 5-7 business days after cancellation.</li>
+                        <li>No-show reservations will be charged the full amount.</li>
+                    </ul>
+                </div>
+
+                <div class="policy-acceptance">
+                    <label class="checkbox-container">
+                        <input type="checkbox" [(ngModel)]="acceptedPolicy" required />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-text">
+                            I have read and accept the booking cancellation policy
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="cancel-button" (click)="onCancelBooking()" type="button">
+                Cancel
+            </button>
+            <button class="confirm-button" (click)="onConfirmBooking()" type="button" [disabled]="!isFormValid()"
+                [class.disabled]="!isFormValid()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                Confirm Booking
+            </button>
+        </div>
+    </div>
+</div>
+}

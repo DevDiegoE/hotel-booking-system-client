@@ -1,0 +1,326 @@
+.search-results-section {
+  margin: 2rem 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e1e8ed;
+
+  .header-content {
+    h2 {
+      color: #2c3e50;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0 0 0.25rem 0;
+    }
+
+    p {
+      color: #7f8c8d;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+  }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid #e74c3c;
+    color: #e74c3c;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: #e74c3c;
+      color: white;
+    }
+  }
+}
+
+.no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+
+  .no-results-icon {
+    color: #bdc3c7;
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+  }
+
+  p {
+    color: #7f8c8d;
+    font-size: 1rem;
+    max-width: 400px;
+  }
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+}
+
+.room-card {
+  background: white;
+  border: 1px solid #e1e8ed;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #4a7c2c;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(74, 124, 44, 0.15);
+  }
+
+  // Hotel Information Section
+  .hotel-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+
+    .hotel-details {
+      flex: 1;
+
+      .hotel-name {
+        color: #2c3e50;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem 0;
+      }
+
+      .hotel-location {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+
+        svg {
+          color: #95a5a6;
+        }
+      }
+    }
+
+    .hotel-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #f8f9fa;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid #e9ecef;
+
+      .rating-value {
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      svg {
+        color: #f39c12;
+      }
+    }
+  }
+
+  .room-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f3f4;
+
+    .room-type {
+      color: #2c3e50;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0;
+      flex: 1;
+    }
+
+    .room-price {
+      text-align: right;
+
+      .price {
+        color: #4a7c2c;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .period {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        display: block;
+        margin-top: 0.25rem;
+      }
+    }
+  }
+
+  .room-details {
+    margin-bottom: 1.5rem;
+
+    .room-info {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: #f8f9fa;
+        border-radius: 6px;
+        font-size: 0.9rem;
+
+        svg {
+          color: #7f8c8d;
+          flex-shrink: 0;
+        }
+
+        .info-text {
+          color: #2c3e50;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .amenities-section {
+      h4 {
+        color: #2c3e50;
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0 0 0.75rem 0;
+      }
+
+      .amenities-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+
+        .amenity-tag {
+          background: #e8f5e8;
+          color: #4a7c2c;
+          padding: 0.25rem 0.75rem;
+          border-radius: 12px;
+          font-size: 0.8rem;
+          font-weight: 500;
+          border: 1px solid #d4edda;
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: #d4edda;
+            transform: scale(1.05);
+          }
+
+          &.more {
+            background: #e9ecef;
+            color: #6c757d;
+            border-color: #dee2e6;
+          }
+        }
+      }
+    }
+  }
+
+  .room-actions {
+    .book-btn {
+      width: 100%;
+      background: #4a7c2c;
+      color: white;
+      border: none;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+
+      &:hover {
+        background: #3d6625;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(74, 124, 44, 0.3);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+
+    .clear-btn {
+      align-self: flex-end;
+    }
+  }
+
+  .room-card {
+    padding: 1rem;
+
+    .hotel-info {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+
+      .hotel-rating {
+        align-self: flex-start;
+      }
+    }
+
+    .room-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+
+      .room-price {
+        text-align: left;
+      }
+    }
+
+    .room-details .room-info {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+}

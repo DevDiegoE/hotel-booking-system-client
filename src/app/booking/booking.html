@@ -100,7 +100,7 @@
                 <div class="guest-controls">
                     <label for="guest-count">Number of guests:</label>
                     <input type="number" id="guest-count" [value]="guests.count"
-                        (input)="updateGuestCount(+$event.target.value)" min="1" max="20" />
+                        (input)="updateGuestCount(+guestInput.value)" min="1" max="20" #guestInput />
                 </div>
             </div>
 
@@ -129,20 +129,25 @@
                         <div class="promotion-content">
                             <div class="promotion-title">
                                 {{ promotion.name }}
-                                <span class="promotion-discount" *ngIf="promotion.discountPercentage > 0">
+                                @if (promotion.discountPercentage > 0) {
+                                <span class="promotion-discount">
                                     -{{ promotion.discountPercentage }}%
                                 </span>
+                                }
                             </div>
                             <div class="promotion-description">
                                 {{ promotion.description }}
                             </div>
-                            <div class="promotion-status" *ngIf="isPromotionApplied(promotion._id || '')">
+                            @if (isPromotionApplied(promotion._id || '')) {
+                            <div class="promotion-status">
                                 ✓ Applied automatically
                             </div>
-                            <div class="promotion-status not-applied"
-                                *ngIf="!isPromotionApplied(promotion._id || '') && getTotalRoomsSelected() > 0">
+                            }
+                            @if (!isPromotionApplied(promotion._id || '') && getTotalRoomsSelected() > 0) {
+                            <div class="promotion-status not-applied">
                                 {{ getPromotionStatusMessage(promotion) }}
                             </div>
+                            }
                         </div>
                     </div>
                     }
@@ -165,3 +170,7 @@
         </div>
     </div>
 </div>
+
+<app-booking-confirmation-modal [isVisible]="showConfirmationModal" [bookingData]="confirmationData"
+    (onConfirm)="onConfirmBooking($event)" (onCancel)="onCancelModal()">
+</app-booking-confirmation-modal>

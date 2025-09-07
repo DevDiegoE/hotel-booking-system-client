@@ -92,4 +92,12 @@ export class LoginService {
   getUserId(): string | null {
     return localStorage.getItem(STORAGE_KEYS.USER_ID);
   }
+
+  getUserEmail(): string | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    return this.jwtService.getEmailFromToken(token);
+  }
 }

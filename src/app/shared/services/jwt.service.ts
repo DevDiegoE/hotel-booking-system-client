@@ -4,14 +4,13 @@ interface JwtPayload {
   userId?: string;
   id?: string;
   sub?: string;
+  email?: string;
   exp?: number;
   iat?: number;
   [key: string]: any;
 }
 
-@Injectable(
-  { providedIn: 'root' }
-)
+@Injectable({ providedIn: 'root' })
 export class JwtService {
   decodeToken(token: string): JwtPayload | null {
     if (!token) {
@@ -45,6 +44,14 @@ export class JwtService {
       return null;
     }
     return payload.id || payload.userId || payload.sub || null;
+  }
+
+  getEmailFromToken(token: string): string | null {
+    const payload = this.decodeToken(token);
+    if (!payload) {
+      return null;
+    }
+    return payload.email || null;
   }
 
   isTokenExpired(token: string): boolean {

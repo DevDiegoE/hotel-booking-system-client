@@ -1,0 +1,389 @@
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease-out;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+.modal-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease-out;
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @media (max-width: 768px) {
+    margin: 1rem;
+    max-height: calc(100vh - 2rem);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid #e0e0e0;
+  background: linear-gradient(135deg, #4a7c2c 0%, #5a8c3c 100%);
+  color: white;
+  border-radius: 16px 16px 0 0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .close-button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.05);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.booking-date-section {
+  margin-bottom: 2rem;
+  text-align: center;
+
+  h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .date-info {
+    background: #4a7c2c;
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 0.5rem;
+
+    .date-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+
+      svg {
+        opacity: 0.8;
+      }
+
+      .label {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        font-weight: 500;
+      }
+
+      .date {
+        font-weight: 700;
+        font-size: 1rem;
+      }
+    }
+
+    .date-separator {
+      display: flex;
+      align-items: center;
+      opacity: 0.7;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      flex-direction: column;
+      gap: 1rem;
+
+      .date-separator {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  .nights-info {
+    color: #666;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+}
+
+.booking-details-section {
+  margin-bottom: 2rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 1.5rem;
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &.total-price {
+      border-top: 2px solid #4a7c2c;
+      padding-top: 1rem;
+      margin-top: 1rem;
+      font-weight: 700;
+
+      .price {
+        color: #4a7c2c;
+        font-size: 1.2rem;
+      }
+    }
+
+    .label {
+      font-weight: 600;
+      color: #333;
+      min-width: 80px;
+    }
+
+    .value {
+      color: #555;
+      text-align: right;
+      flex: 1;
+    }
+
+    .rooms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      text-align: right;
+
+      .room-item {
+        color: #555;
+      }
+    }
+  }
+}
+
+.booking-for-section {
+  margin-bottom: 2rem;
+
+  h3 {
+    margin: 0 0 1.5rem 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.policy-section {
+  margin-bottom: 2rem;
+
+  h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .policy-content {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+
+    .policy-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      color: #856404;
+
+      li {
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+
+  .policy-acceptance {
+    .checkbox-container {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      cursor: pointer;
+      line-height: 1.4;
+
+      input[type="checkbox"] {
+        display: none;
+      }
+
+      .checkmark {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #4a7c2c;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+        margin-top: 2px;
+
+        &::after {
+          content: "";
+          width: 12px;
+          height: 12px;
+          background: #4a7c2c;
+          border-radius: 2px;
+          transform: scale(0);
+          transition: transform 0.2s;
+        }
+      }
+
+      input[type="checkbox"]:checked + .checkmark::after {
+        transform: scale(1);
+      }
+
+      .checkbox-text {
+        color: #333;
+        font-weight: 500;
+        flex: 1;
+      }
+
+      &:hover .checkmark {
+        border-color: #3d6624;
+        background: rgba(74, 124, 44, 0.05);
+      }
+    }
+  }
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1.5rem 2rem;
+  border-top: 1px solid #e0e0e0;
+  background: #f8f9fa;
+  border-radius: 0 0 16px 16px;
+
+  @media (max-width: 480px) {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-button,
+  .confirm-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: none;
+
+    @media (max-width: 480px) {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .cancel-button {
+    background: #f8f9fa;
+    color: #666;
+    border: 2px solid #e0e0e0;
+
+    &:hover {
+      background: #e9ecef;
+      border-color: #ced4da;
+      transform: translateY(-1px);
+    }
+  }
+
+  .confirm-button {
+    background: linear-gradient(135deg, #4a7c2c 0%, #5a8c3c 100%);
+    color: white;
+
+    &:hover:not(.disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(74, 124, 44, 0.3);
+    }
+
+    &.disabled {
+      background: #cccccc;
+      color: #666;
+      cursor: not-allowed;
+      opacity: 0.6;
+
+      &:hover {
+        transform: none;
+        box-shadow: none;
+      }
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

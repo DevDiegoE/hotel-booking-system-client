@@ -3,7 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-import { CreateBookingRequest, CreateBookingResponse } from './booking.model';
+import {
+  CreateBookingRequest,
+  CreateBookingResponse,
+  UserBooking,
+  CancellationResponse,
+} from './booking.model';
 import { Hotel } from '../../shared/models/hotel.model';
 import { Room } from '../../shared/models/room.model';
 import { Promotion } from '../../shared/models/promotion.model';
@@ -45,8 +50,25 @@ export class BookingService {
     );
   }
 
-  cancelBooking(bookingId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/bookings/${bookingId}`);
+  cancelBooking(bookingId: string): Observable<CancellationResponse> {
+    return this.http.patch<CancellationResponse>(
+      `${this.apiUrl}/bookings/${bookingId}/cancel`,
+      { status: 'cancelled' }
+    );
+  }
+
+  getUserBookingsWithDetails(userId: string): Observable<UserBooking[]> {
+    return this.http.get<UserBooking[]>(
+      `${this.apiUrl}/bookings/user/${userId}/details`
+    );
+  }
+
+  canCancelBooking(
+    bookingId: string
+  ): Observable<{ canCancel: boolean; reason?: string }> {
+    return this.http.get<{ canCancel: boolean; reason?: string }>(
+      `${this.apiUrl}/bookings/${bookingId}/can-cancel`
+    );
   }
 
   getHotelById(hotelId: string): Observable<Hotel> {

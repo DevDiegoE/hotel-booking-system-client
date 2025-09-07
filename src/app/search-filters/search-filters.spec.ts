@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SearchFilters } from './search-filters';
+import { SearchFiltersComponent } from './search-filters';
 
-describe('SearchFilters', () => {
-  let component: SearchFilters;
-  let fixture: ComponentFixture<SearchFilters>;
+describe('SearchFiltersComponent', () => {
+  let component: SearchFiltersComponent;
+  let fixture: ComponentFixture<SearchFiltersComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SearchFilters]
-    })
-    .compileComponents();
+      imports: [SearchFiltersComponent],
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(SearchFilters);
+    fixture = TestBed.createComponent(SearchFiltersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

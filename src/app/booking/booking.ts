@@ -6,12 +6,13 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { map, shareReplay, switchMap, combineLatest } from 'rxjs';
+import { map, shareReplay, switchMap } from 'rxjs';
 
 import { BookingService } from './utils/booking.service';
 import {
   CreateBookingRequest,
   CreateBookingResponse,
+  BookingConfirmationData,
 } from './utils/booking.model';
 import { Room } from '../shared/models/room.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
@@ -27,6 +28,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
+import { BookingConfirmationModal } from '../booking-confirmation-modal/booking-confirmation-modal';
 
 import { ValidationService } from '../shared/services/validation.service';
 import { UtilityService } from '../shared/services/utility.service';
@@ -46,6 +48,7 @@ import { ROOM_TYPES, ROOM_CAPACITY } from '../shared/config/constants';
     MatFormFieldModule,
     MatInputModule,
     MatNativeDateModule,
+    BookingConfirmationModal,
   ],
   providers: [
     BookingService,
@@ -100,6 +103,9 @@ export class Booking implements CanDeactivateComponent, OnInit {
 
   readonly roomTypeNames = ROOM_TYPES;
   readonly roomCapacity = ROOM_CAPACITY;
+
+  showConfirmationModal = false;
+  confirmationData: BookingConfirmationData | null = null;
 
   constructor() {
     this.errorHandler.getCurrentError().subscribe((error) => {
@@ -195,8 +201,11 @@ export class Booking implements CanDeactivateComponent, OnInit {
       room.quantity++;
       this.evaluatePromotions();
       this.cdr.markForCheck();
+      this.evaluatePromotions();
+      this.cdr.markForCheck();
     } else {
       this.errorHandler.addError(validation, 'warning');
+      this.cdr.markForCheck();
       this.cdr.markForCheck();
     }
   }
@@ -254,7 +263,7 @@ export class Booking implements CanDeactivateComponent, OnInit {
             if (
               this.shouldApplyPromotion(
                 promotion,
-                totalGuests,
+                this.guests.count,
                 this.getTotalRoomsSelected()
               )
             ) {
@@ -266,9 +275,6 @@ export class Booking implements CanDeactivateComponent, OnInit {
       .unsubscribe();
 
     let finalPrice = this.calculateFinalPriceWithPromotions(basePrice);
-    console.log(
-      `Booking price calculation: Base: $${basePrice}, Final: $${finalPrice}, Applied promotions: ${this.appliedPromotions.length}`
-    );
 
     const bookingRequest: CreateBookingRequest = {
       userId: this.getCurrentUserId(),
@@ -277,11 +283,45 @@ export class Booking implements CanDeactivateComponent, OnInit {
       checkInDate: this.arrivalDate,
       checkOutDate: this.departureDate,
       totalPrice: finalPrice,
-      guests: { type: 'adult', count: totalGuests },
+      guests: { type: this.guests.type, count: this.guests.count },
       appliedPromotions: this.appliedPromotions,
     };
 
+    this.hotel$
+      .subscribe((hotel) => {
+        this.confirmationData = {
+          hotelName: hotel?.name || 'Hotel',
+          roomSelections: roomSelections,
+          checkInDate: this.arrivalDate,
+          checkOutDate: this.departureDate,
+          guests: { type: this.guests.type, count: this.guests.count },
+          totalPrice: finalPrice,
+          userName: this.getCurrentUserName(),
+          appliedPromotions: this.appliedPromotions,
+        };
+
+        this.showConfirmationModal = true;
+        this.cdr.markForCheck();
+      })
+      .unsubscribe();
+  }
+
+  onConfirmBooking(contactInfo: { email: string; phone: string }): void {
+    if (!this.confirmationData) return;
+
+    const bookingRequest: CreateBookingRequest = {
+      userId: this.getCurrentUserId(),
+      hotelId: this.getCurrentHotelId(),
+      roomSelections: this.confirmationData.roomSelections,
+      checkInDate: this.confirmationData.checkInDate,
+      checkOutDate: this.confirmationData.checkOutDate,
+      totalPrice: this.confirmationData.totalPrice,
+      guests: this.confirmationData.guests,
+      appliedPromotions: this.confirmationData.appliedPromotions,
+    };
+
     this.loading = true;
+    this.showConfirmationModal = false;
     this.cdr.markForCheck();
 
     this.bookingService.createBooking(bookingRequest).subscribe({
@@ -291,6 +331,12 @@ export class Booking implements CanDeactivateComponent, OnInit {
         const bookingIds = res.bookings.map((b) => b.id).join(', ');
         this.successMessage = `Booking successful! ${res.totalRooms} ${roomText} reserved. IDs: ${bookingIds}`;
         this.errorHandler.clearError();
+
+        this.checkAvailability();
+
+        this.resetRoomQuantities();
+
+        this.cdr.markForCheck();
 
         this.checkAvailability();
 
@@ -314,6 +360,23 @@ export class Booking implements CanDeactivateComponent, OnInit {
       return 'unknown';
     }
     return userId;
+  }
+
+  private getCurrentUserName(): string {
+    const userEmail = this.loginService.getUserEmail();
+    return userEmail || 'User';
+  }
+
+  private getCurrentHotelId(): string {
+    let hotelId = '';
+    this.hotelId$.subscribe((id) => (hotelId = id)).unsubscribe();
+    return hotelId;
+  }
+
+  onCancelModal(): void {
+    this.showConfirmationModal = false;
+    this.confirmationData = null;
+    this.cdr.markForCheck();
   }
 
   goBack(): void {
@@ -348,10 +411,6 @@ export class Booking implements CanDeactivateComponent, OnInit {
         }
       });
 
-      console.log('Applied promotions:', this.appliedPromotions);
-      console.log('Total guests:', totalGuests);
-      console.log('Total rooms:', totalRooms);
-
       this.cdr.markForCheck();
     });
   }
@@ -363,15 +422,6 @@ export class Booking implements CanDeactivateComponent, OnInit {
   ): boolean {
     const adults = this.guests.type === 'adult' ? this.guests.count : 0;
     const hasSelectedRooms = totalRooms > 0;
-
-    console.log(`Evaluating promotion ${promotion.name}:`, {
-      type: promotion.type,
-      adults,
-      totalGuests,
-      totalRooms,
-      hasSelectedRooms,
-      rules: promotion.rules,
-    });
 
     if (!hasSelectedRooms) {
       console.log(`No rooms selected, skipping ${promotion.name}`);
@@ -460,15 +510,6 @@ export class Booking implements CanDeactivateComponent, OnInit {
           });
 
           finalPrice = Math.max(0, basePrice - totalDiscount);
-          console.log(
-            `Price calculation: Base: $${basePrice}, Discount: $${totalDiscount}, Final: $${finalPrice}`
-          );
-          console.log(
-            `Applied promotions:`,
-            appliedPromotions.map(
-              (p: any) => `${p.name} (${p.discountPercentage}%)`
-            )
-          );
         }
       })
       .unsubscribe();

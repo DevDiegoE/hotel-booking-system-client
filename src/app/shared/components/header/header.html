@@ -22,7 +22,7 @@
     </div>
 
     <div class="search-container">
-        <span class="search-icon">
+        <span class="search-icon" (click)="openSearchModal()">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="#4a7c2c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-search-icon lucide-search">
@@ -30,24 +30,128 @@
                 <circle cx="11" cy="11" r="8" />
             </svg>
         </span>
-        <input type="text" placeholder="Search Room" class="search-input" />
+        <input type="text" placeholder="Search rooms with filters..." class="search-input" (click)="openSearchModal()"
+            readonly />
+        <span class="filter-icon" (click)="openSearchModal()" title="Advanced filters">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="#4a7c2c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="22,3 2,3 10,12.46 10,19 14,21 14,12.46 22,3"></polygon>
+            </svg>
+        </span>
     </div>
 
     <div class="spacer"></div>
 
     <div class="user-actions">
         @if (isAuthenticated()) {
-        <span class="user-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"
-                stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-user-round-icon lucide-user-round">
-                <circle cx="12" cy="8" r="5" />
-                <path d="M20 21a8 8 0 0 0-16 0" />
-            </svg>
-        </span>
+        <div class="user-dropdown-container">
+            <button class="user-icon" (click)="toggleUserDropdown()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"
+                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-user-round-icon lucide-user-round">
+                    <circle cx="12" cy="8" r="5" />
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="chevron-down">
+                    <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+            </button>
+
+            @if (showUserDropdown) {
+            <div class="user-dropdown" (click)="closeDropdown()">
+                <div class="dropdown-header">
+                    <h3>My Bookings</h3>
+                </div>
+
+                <div class="bookings-list">
+                    @if (userBookings$ | async; as bookings) {
+                    @if (bookings.length > 0) {
+                    @for (booking of bookings; track booking.id) {
+                    <div class="booking-item" [class.cancelled]="booking.status === 'cancelled'">
+                        <div class="booking-info">
+                            <div class="hotel-name">{{ booking.hotelName }}</div>
+                            <div class="room-type">{{ getFormattedRoomSelections(booking) }}</div>
+                            <div class="booking-dates">
+                                <span class="date-label">Stay:</span>
+                                {{ formatDate(booking.checkInDate) }} - {{ formatDate(booking.checkOutDate) }}
+                                <span class="nights-count">({{ calculateNights(booking.checkInDate,
+                                    booking.checkOutDate) }} night{{ calculateNights(booking.checkInDate,
+                                    booking.checkOutDate) === 1 ? '' : 's' }})</span>
+                            </div>
+                            <div class="booking-details">
+                                <span class="guests-info">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    {{ booking.guests.count }} {{ booking.guests.type === 'adult' ? 'Adult' : 'Child'
+                                    }}{{ booking.guests.count > 1 ? 's' : '' }}
+                                </span>
+                                <span class="price-info">{{ booking.totalPrice | currencyFormat:'USD' }}</span>
+                            </div>
+                            <div class="booking-status" [style.color]="getStatusColor(booking.status)">
+                                <span class="status-badge">{{ booking.status | titlecase }}</span>
+                                @if (booking.status === 'confirmed') {
+                                <span class="status-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="20,6 9,17 4,12"></polyline>
+                                    </svg>
+                                </span>
+                                } @else if (booking.status === 'pending') {
+                                <span class="status-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12,6 12,12 16,14" stroke="white" stroke-width="2" fill="none"
+                                            stroke-linecap="round" stroke-linejoin="round"></polyline>
+                                    </svg>
+                                </span>
+                                } @else if (booking.status === 'cancelled') {
+                                <span class="status-icon">✕</span>
+                                }
+                            </div>
+                        </div>
+
+                        @if (booking.canCancel && booking.status !== 'cancelled') {
+                        <div class="booking-actions">
+                            <button class="cancel-btn" (click)="cancelBooking(booking); $event.stopPropagation()">
+                                Cancel Booking
+                            </button>
+                        </div>
+                        } @else if (booking.status !== 'cancelled') {
+                        <div class="booking-actions">
+                            <span class="cannot-cancel">Cannot cancel</span>
+                        </div>
+                        }
+                    </div>
+                    }
+                    } @else {
+                    <div class="no-bookings">
+                        <p>You have no bookings yet</p>
+                        <a routerLink="/" (click)="closeDropdown()">Browse Hotels</a>
+                    </div>
+                    }
+                    } @else {
+                    <div class="loading-bookings">
+                        <p>Loading your bookings...</p>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
         <button class="logout-btn" (click)="logout()">Logout</button>
         } @else {
         <a routerLink="/login" routerLinkActive="active" class="login-link">Login</a>
         }
     </div>
 </header>
+
+<!-- Search Modal -->
+@if (showSearchModal) {
+<app-search-filters (searchResults)="onSearchResults($event)" (closeModalEvent)="closeSearchModal()">
+</app-search-filters>
+}

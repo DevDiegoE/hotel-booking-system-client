@@ -1,1 +1,144 @@
-<p>search-filters works!</p>
+<div class="search-modal-overlay" (click)="closeModal()">
+    <div class="search-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">Search Rooms</h2>
+            <button class="close-btn" (click)="closeModal()" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <div class="modal-content">
+
+            <!-- Basic Search Filters -->
+            <div class="basic-filters">
+                <div class="filter-row">
+                    <!-- Location -->
+                    <div class="filter-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" [(ngModel)]="searchState.location"
+                            (ngModelChange)="onFiltersChange()" placeholder="Enter city or hotel location"
+                            class="filter-input" />
+                    </div>
+
+                    <!-- Check-in Date -->
+                    <div class="filter-group">
+                        <label for="checkIn">Check-in</label>
+                        <input type="date" id="checkIn" [(ngModel)]="searchState.checkInDate"
+                            (ngModelChange)="onFiltersChange()" class="filter-input" />
+                    </div>
+
+                    <!-- Check-out Date -->
+                    <div class="filter-group">
+                        <label for="checkOut">Check-out</label>
+                        <input type="date" id="checkOut" [(ngModel)]="searchState.checkOutDate"
+                            (ngModelChange)="onFiltersChange()" class="filter-input" />
+                    </div>
+
+                    <!-- Number of Guests -->
+                    <div class="filter-group">
+                        <label for="guests">Guests</label>
+                        <select id="guests" [(ngModel)]="searchState.guests" (ngModelChange)="onFiltersChange()"
+                            class="filter-select">
+                            <option value="1">1 Guest</option>
+                            <option value="2">2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4 Guests</option>
+                            <option value="5">5+ Guests</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Search Button -->
+                <div class="search-actions">
+                    <button type="button" (click)="searchRooms()" [disabled]="isLoading" class="search-btn primary">
+                        @if (isLoading) {
+                        <span>Searching...</span>
+                        } @else {
+                        <span>Search Rooms</span>
+                        }
+                    </button>
+
+                    <button type="button" (click)="toggleAdvancedFilters()" class="toggle-btn secondary">
+                        {{ showAdvancedFilters ? 'Hide' : 'Show' }} Advanced Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Advanced Filters -->
+            <div class="advanced-filters" [class.expanded]="showAdvancedFilters">
+                @if (showAdvancedFilters) {
+                <div class="advanced-content">
+
+                    <!-- Room Type Filter -->
+                    <div class="filter-section">
+                        <h3>Room Type</h3>
+                        <div class="room-types">
+                            <label class="radio-option">
+                                <input type="radio" [(ngModel)]="searchState.roomType"
+                                    (ngModelChange)="onFiltersChange()" value="" />
+                                <span>Any Type</span>
+                            </label>
+                            @for (roomType of roomTypes; track roomType.value) {
+                            <label class="radio-option">
+                                <input type="radio" [(ngModel)]="searchState.roomType"
+                                    (ngModelChange)="onFiltersChange()" [value]="roomType.value" />
+                                <span>{{ roomType.label }} ({{ roomType.capacity }} guests)</span>
+                            </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Price Range Filter -->
+                    <div class="filter-section">
+                        <h3>Price Range (per night)</h3>
+                        <div class="price-range">
+                            <div class="price-inputs">
+                                <div class="price-input-group">
+                                    <label for="minPrice">Min Price</label>
+                                    <input type="number" id="minPrice" [(ngModel)]="searchState.priceRange.min"
+                                        (ngModelChange)="onFiltersChange()" min="0" step="10" class="price-input" />
+                                </div>
+                                <div class="price-input-group">
+                                    <label for="maxPrice">Max Price</label>
+                                    <input type="number" id="maxPrice" [(ngModel)]="searchState.priceRange.max"
+                                        (ngModelChange)="onFiltersChange()" min="0" step="10" class="price-input" />
+                                </div>
+                            </div>
+                            <div class="price-display">
+                                ${{ searchState.priceRange.min }} - ${{ searchState.priceRange.max }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amenities Filter -->
+                    <div class="filter-section">
+                        <h3>Room Features & Amenities</h3>
+                        <div class="amenities-grid">
+                            @for (amenity of availableAmenities; track amenity) {
+                            <label class="checkbox-option">
+                                <input type="checkbox" [checked]="isAmenitySelected(amenity)"
+                                    (change)="handleAmenityChange(amenity, $event)" />
+                                <span class="checkmark"></span>
+                                <span class="amenity-label">{{ getAmenityLabel(amenity) }}</span>
+                            </label>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Clear Filters -->
+                    <div class="filter-actions">
+                        <button type="button" (click)="clearFilters()" class="clear-btn secondary">
+                            Clear All Filters
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+
+        </div>
+    </div>
+</div>

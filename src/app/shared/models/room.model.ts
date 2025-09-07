@@ -5,6 +5,10 @@ export interface Room {
   basePrice: number;
   amenities: string[];
   capacity: number;
+  totalRooms: number;
   createdAt?: Date;
   updatedAt?: Date;
-};
+  hotelName?: string;
+  hotelLocation?: string;
+  hotelRating?: number;
+}
