@@ -1,20 +1,108 @@
-
 // Include theming for Angular Material with `mat.theme()`.
 // This Sass mixin will define CSS variables that are used for styling Angular Material
 // components according to the Material 3 design spec.
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
-@use '@angular/material' as mat;
+@use "@angular/material" as mat;
+
+// ===== RESPONSIVE DESIGN SYSTEM =====
+
+// Breakpoints
+$breakpoints: (
+  mobile: 414px,
+  tablet: 768px,
+  desktop: 1024px,
+  large: 1200px,
+);
+
+// Container query breakpoints
+$container-breakpoints: (
+  small: 320px,
+  medium: 480px,
+  large: 768px,
+);
+
+// Spacing system
+$spacing: (
+  xs: 0.25rem,
+  sm: 0.5rem,
+  md: 1rem,
+  lg: 1.5rem,
+  xl: 2rem,
+  xxl: 3rem,
+);
+
+// Grid system
+$grid-columns: 12;
+$grid-gap: 1rem;
+
+// Mixins for responsive design
+@mixin mobile {
+  @media (max-width: #{map-get($breakpoints, mobile)}) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (max-width: #{map-get($breakpoints, tablet)}) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: #{map-get($breakpoints, desktop)}) {
+    @content;
+  }
+}
+
+@mixin container-query($size) {
+  @container (max-width: #{map-get($container-breakpoints, $size)}) {
+    @content;
+  }
+}
+
+// Flexbox utilities
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// Grid utilities
+@mixin grid-responsive($min-width: 280px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  gap: $grid-gap;
+}
+
+@mixin grid-layout($columns) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: $grid-gap;
+}
 
 html {
-  @include mat.theme((
-    color: (
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
-    density: 0,
-  ));
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
 }
 
 body {
@@ -32,8 +120,91 @@ body {
 
   // Reset the user agent margin.
   margin: 0;
+
+  // Responsive typography
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.6;
 }
+
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,
+body {
+  height: 100%;
+  overflow-x: hidden; // Prevent horizontal scroll
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// Global responsive utilities
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 map-get($spacing, md);
+
+  @include mobile {
+    padding: 0 map-get($spacing, sm);
+  }
+}
+
+.grid-responsive {
+  @include grid-responsive;
+}
+
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  @include flex-between;
+}
+
+.flex-column {
+  @include flex-column;
+}
+
+// Responsive visibility utilities
+.mobile-only {
+  display: none;
+
+  @include mobile {
+    display: block;
+  }
+}
+
+.desktop-only {
+  display: block;
+
+  @include mobile {
+    display: none;
+  }
+}
+
+// Responsive spacing utilities
+@each $name, $value in $spacing {
+  .p-#{$name} {
+    padding: $value;
+  }
+  .m-#{$name} {
+    margin: $value;
+  }
+  .px-#{$name} {
+    padding-left: $value;
+    padding-right: $value;
+  }
+  .py-#{$name} {
+    padding-top: $value;
+    padding-bottom: $value;
+  }
+  .mx-#{$name} {
+    margin-left: $value;
+    margin-right: $value;
+  }
+  .my-#{$name} {
+    margin-top: $value;
+    margin-bottom: $value;
+  }
+}

@@ -1,9 +1,390 @@
-.hotel-list-grid {
+// BEM Block: home-page
+.home-page {
+  container-type: inline-size;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  // BEM Element: home-page__hero
+  &__hero {
+    background: linear-gradient(135deg, #4a7c2c 0%, #7ca13a 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+
+    @media (max-width: 414px) {
+      padding: 3rem 1rem;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="2" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1.5" fill="white" opacity="0.05"/><circle cx="50" cy="10" r="1" fill="white" opacity="0.08"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      pointer-events: none;
+    }
+
+    // BEM Element: home-page__hero-content
+    &-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    // BEM Element: home-page__hero-title
+    &-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    // BEM Element: home-page__hero-subtitle
+    &-subtitle {
+      font-size: clamp(1.1rem, 3vw, 1.3rem);
+      margin-bottom: 2rem;
+      opacity: 0.95;
+      line-height: 1.5;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    // BEM Element: home-page__hero-cta
+    &-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: white;
+      color: #4a7c2c;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      min-height: 44px; // Touch target
+
+      @media (max-width: 414px) {
+        width: 100%;
+        max-width: 280px;
+        justify-content: center;
+        padding: 1.25rem 2rem;
+      }
+
+      &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+        background: #f8f9fa;
+
+        @media (max-width: 414px) {
+          transform: translateY(-1px);
+        }
+      }
+
+      &:focus {
+        outline: 3px solid rgba(255, 255, 255, 0.5);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  // BEM Element: home-page__features
+  &__features {
+    padding: 4rem 2rem;
+    background: #f8f9fa;
+
+    @media (max-width: 414px) {
+      padding: 3rem 1rem;
+    }
+
+    // BEM Element: home-page__features-container
+    &-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    // BEM Element: home-page__features-title
+    &-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      color: #4a7c2c;
+      margin-bottom: 3rem;
+      font-weight: 600;
+    }
+
+    // BEM Element: home-page__features-grid - CSS Grid Layout
+    &-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+
+      @media (max-width: 414px) {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      // Container query for adaptive grid
+      @container (max-width: 768px) {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+
+    // BEM Element: home-page__feature-card
+    &-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid #e9ecef;
+
+      @media (max-width: 414px) {
+        padding: 1.5rem;
+        border-radius: 12px;
+      }
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        border-color: #4a7c2c;
+
+        @media (max-width: 414px) {
+          transform: translateY(-2px);
+        }
+      }
+
+      // BEM Element: home-page__feature-icon
+      &-icon {
+        font-size: clamp(2.5rem, 5vw, 3rem);
+        color: #4a7c2c;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      // BEM Element: home-page__feature-title
+      &-title {
+        font-size: clamp(1.2rem, 3vw, 1.4rem);
+        color: #333;
+        margin-bottom: 1rem;
+        font-weight: 600;
+      }
+
+      // BEM Element: home-page__feature-description
+      &-description {
+        color: #666;
+        line-height: 1.6;
+        font-size: clamp(0.9rem, 2vw, 1rem);
+      }
+    }
+  }
+
+  // BEM Element: home-page__search-section
+  &__search-section {
+    padding: 4rem 2rem;
+    background: white;
+
+    @media (max-width: 414px) {
+      padding: 3rem 1rem;
+    }
+
+    // BEM Element: home-page__search-container
+    &-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    // BEM Element: home-page__search-title
+    &-title {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      color: #4a7c2c;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    // BEM Element: home-page__search-subtitle
+    &-subtitle {
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: clamp(1rem, 2.5vw, 1.1rem);
+      line-height: 1.5;
+    }
+
+    // BEM Element: home-page__search-form - Flexbox Layout
+    &-form {
+      display: flex;
+      gap: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+
+      @media (max-width: 414px) {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      // BEM Element: home-page__search-input
+      input {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e9ecef;
+        border-radius: 50px;
+        font-size: clamp(0.9rem, 2vw, 1rem);
+        transition: all 0.2s;
+
+        @media (max-width: 414px) {
+          font-size: 16px; // Prevent zoom on iOS
+        }
+
+        &:focus {
+          outline: none;
+          border-color: #4a7c2c;
+          box-shadow: 0 0 0 3px rgba(74, 124, 44, 0.1);
+        }
+
+        &::placeholder {
+          color: #999;
+        }
+      }
+
+      // BEM Element: home-page__search-button
+      button {
+        background: #4a7c2c;
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+        font-size: clamp(0.9rem, 2vw, 1rem);
+        min-height: 44px; // Touch target
+
+        @media (max-width: 414px) {
+          width: 100%;
+        }
+
+        &:hover {
+          background: #3a6c1c;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(74, 124, 44, 0.3);
+
+          @media (max-width: 414px) {
+            transform: none;
+          }
+        }
+
+        &:focus {
+          outline: 2px solid #4a7c2c;
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+
+  // BEM Element: home-page__stats
+  &__stats {
+    background: #4a7c2c;
+    color: white;
+    padding: 3rem 2rem;
+
+    @media (max-width: 414px) {
+      padding: 2rem 1rem;
+    }
+
+    // BEM Element: home-page__stats-container
+    &-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    // BEM Element: home-page__stats-grid - Flexbox Layout
+    &-grid {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+
+      @media (max-width: 414px) {
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+    }
+
+    // BEM Element: home-page__stat-item
+    &-item {
+      text-align: center;
+      flex: 1;
+      min-width: 150px;
+
+      // BEM Element: home-page__stat-number
+      &-number {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 700;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+
+      // BEM Element: home-page__stat-label
+      &-label {
+        font-size: clamp(0.9rem, 2vw, 1rem);
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Legacy class names for backwards compatibility
+.home-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #4a7c2c 0%, #7ca13a 100%);
+  color: white;
+  padding: 4rem 2rem;
+  text-align: center;
+
+  @media (max-width: 414px) {
+    padding: 3rem 1rem;
+  }
+}
+
+.features-section {
+  padding: 4rem 2rem;
+  background: #f8f9fa;
+
+  @media (max-width: 414px) {
+    padding: 3rem 1rem;
+  }
+}
+
+.features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 2rem 2.5rem;
-  justify-items: center;
-  padding: 2.5rem 1rem 2rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
   max-width: 1200px;
   margin: 0 auto;
+
+  @media (max-width: 414px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
 }
