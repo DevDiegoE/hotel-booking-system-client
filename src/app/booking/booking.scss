@@ -1,76 +1,124 @@
+// BEM Block: booking-page
 .booking-page {
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
+  container-type: inline-size;
+
+  @media (max-width: 414px) {
+    padding: 1rem;
+  }
 }
 
+// BEM Element: booking-page__hero-banner
+.booking-page__hero-banner,
 .hero-banner {
   width: 100%;
   height: 300px;
   overflow: hidden;
   border-radius: 12px;
   margin-bottom: 2rem;
+  position: relative;
+
+  @media (max-width: 414px) {
+    height: 200px;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
 }
 
+// BEM Element: booking-page__hotel-image
+.booking-page__hotel-image,
 .hotel-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+// BEM Element: booking-page__hotel-info
+.booking-page__hotel-info,
 .hotel-info {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 2rem;
   padding: 0 1rem;
+  gap: 2rem;
+
+  @media (max-width: 414px) {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0;
+    margin-bottom: 1.5rem;
+  }
 }
 
+// BEM Element: booking-page__hotel-details
+.booking-page__hotel-details,
 .hotel-details {
   flex: 1;
+  min-width: 0; // Allow text truncation
 }
 
+// BEM Element: booking-page__hotel-name
+.booking-page__hotel-name,
 .hotel-name {
   color: #4a7c2c;
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 600;
   margin: 0 0 0.5rem 0;
+  line-height: 1.2;
 }
 
+// BEM Element: booking-page__hotel-location
+.booking-page__hotel-location,
 .hotel-location {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   color: #666;
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  margin-bottom: 0.5rem;
+
+  svg {
+    color: #4a7c2c;
+    flex-shrink: 0;
+  }
 }
 
-.hotel-location svg {
-  color: #4a7c2c;
-}
-
+// BEM Element: booking-page__hotel-rating
+.booking-page__hotel-rating,
 .hotel-rating {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
+// BEM Element: booking-page__rating-number
+.booking-page__rating-number,
 .rating-number {
-  font-size: 1.2rem;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
   font-weight: 600;
   color: #4a7c2c;
 }
 
+// BEM Element: booking-page__stars
+.booking-page__stars,
 .stars {
   display: flex;
   gap: 0.1rem;
 }
 
+// BEM Element: booking-page__star
+.booking-page__star,
 .star {
   color: #4a7c2c;
-  font-size: 1.2rem;
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
 }
 
+// BEM Element: booking-page__date-section
+.booking-page__date-section,
 .booking-date-section {
   background: #f8f9fa;
   border: 2px solid #4a7c2c;
@@ -78,31 +126,50 @@
   padding: 1.5rem;
   margin-bottom: 2rem;
   text-align: center;
+
+  @media (max-width: 414px) {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 6px;
+  }
+
+  h3 {
+    color: #4a7c2c;
+    font-size: clamp(1.1rem, 3vw, 1.3rem);
+    font-weight: 600;
+    margin: 0 0 1rem 0;
+  }
 }
 
-.booking-date-section h3 {
-  color: #4a7c2c;
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin: 0 0 1rem 0;
-}
-
+// BEM Element: booking-page__date-info
+.booking-page__date-info,
 .date-info {
   display: flex;
   justify-content: center;
   gap: 3rem;
+  flex-wrap: wrap;
+
+  @media (max-width: 414px) {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+  }
 }
 
+// BEM Element: booking-page__date-item
+.booking-page__date-item,
 .date-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   color: #333;
-  font-size: 1rem;
-}
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  white-space: nowrap;
 
-.date-item svg {
-  color: #4a7c2c;
+  svg {
+    color: #4a7c2c;
+    flex-shrink: 0;
+  }
 }
 
 // Messages
@@ -142,24 +209,58 @@
   cursor: pointer;
 }
 
-// Main Content
+// BEM Element: booking-page__main-content - CSS Grid Layout
+.booking-page__main-content,
 .main-content {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 3rem;
   margin-bottom: 2rem;
   align-items: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 414px) {
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  // Container query for adaptive layout
+  @container (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
 }
 
+// BEM Element: booking-page__left-section - Flexbox Layout
+.booking-page__left-section,
 .left-section {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+
+  @media (max-width: 768px) {
+    order: 1;
+  }
+
+  @media (max-width: 414px) {
+    gap: 1.5rem;
+  }
 }
 
+// BEM Element: booking-page__right-section - Sticky Sidebar
+.booking-page__right-section,
 .right-section {
   position: sticky;
   top: 2rem;
+
+  @media (max-width: 768px) {
+    position: static;
+    order: 2;
+  }
 }
 
 .rooms-section h3,
@@ -467,56 +568,108 @@
   }
 }
 
+// BEM Element: booking-page__action-buttons - Flexbox Layout
+.booking-page__action-buttons,
 .action-buttons {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  margin-top: 2rem;
+
+  @media (max-width: 414px) {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
 }
 
+// BEM Element: booking-page__btn-back
+.booking-page__btn-back,
 .btn-back {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   background: #6c757d;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: 6px;
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 2vw, 1rem);
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.1s;
+  min-height: 44px; // Touch target
+  white-space: nowrap;
+
+  @media (max-width: 414px) {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+  }
+
+  &:hover {
+    background: #5a6268;
+    transform: translateY(-1px);
+
+    @media (max-width: 414px) {
+      transform: none;
+    }
+  }
+
+  &:focus {
+    outline: 2px solid #6c757d;
+    outline-offset: 2px;
+  }
 }
 
-.btn-back:hover {
-  background: #5a6268;
-}
-
+// BEM Element: booking-page__btn-book
+.booking-page__btn-book,
 .btn-book {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
   background: #4a7c2c;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
   border-radius: 6px;
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 2vw, 1rem);
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.1s;
+  min-height: 44px; // Touch target
+  white-space: nowrap;
+
+  @media (max-width: 414px) {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: #3a6c1c;
+    transform: translateY(-1px);
+
+    @media (max-width: 414px) {
+      transform: none;
+    }
+  }
+
+  &:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  &:focus {
+    outline: 2px solid #4a7c2c;
+    outline-offset: 2px;
+  }
 }
 
-.btn-book:hover:not(:disabled) {
-  background: #3a6c1c;
-}
-
-.btn-book:disabled {
-  background: #ccc;
-  cursor: not-allowed;
-}
-
+// BEM Element: booking-page__loading-spinner
+.booking-page__loading-spinner,
 .loading-spinner {
   animation: spin 1s linear infinite;
 }
@@ -527,36 +680,5 @@
   }
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 768px) {
-  .booking-page {
-    padding: 1rem;
-  }
-
-  .hotel-info {
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .date-info {
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .main-content {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .action-buttons {
-    flex-direction: column;
-  }
-
-  .btn-back,
-  .btn-book {
-    width: 100%;
-    justify-content: center;
   }
 }
