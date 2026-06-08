@@ -17,6 +17,7 @@ import { LoginCredentials } from './utils/login.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
 import { ValidationService } from '../shared/services/validation.service';
 import { ErrorHandlerService } from '../shared/services/error-handler.service';
+import { NotificationService } from '../shared/services/notification.service';
 import { VALIDATION_RULES } from '../shared/config/constants';
 
 @Component({
@@ -33,12 +34,14 @@ export class Login implements CanDeactivateComponent {
   loading = false;
   errorMessage = '';
   loginSuccessful = false;
+  isRegisterMode = false;
 
   private loginService = inject(LoginService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private validationService = inject(ValidationService);
   private errorHandler = inject(ErrorHandlerService);
+  private notifications = inject(NotificationService);
   private cdr = inject(ChangeDetectorRef);
 
   constructor() {
@@ -95,11 +98,18 @@ export class Login implements CanDeactivateComponent {
 
     const credentials: LoginCredentials = this.loginForm.value;
 
-    this.loginService.login(credentials).subscribe({
+    const authRequest = this.isRegisterMode
+      ? this.loginService.register(credentials)
+      : this.loginService.login(credentials);
+
+    authRequest.subscribe({
       next: (response) => {
-        console.log('Login successful:', response);
+        console.log('Authentication successful:', response);
         this.loading = false;
         this.loginSuccessful = true;
+        this.notifications.success(
+          this.isRegisterMode ? 'Account created successfully.' : 'Welcome back.'
+        );
         this.cdr.markForCheck();
         this.router.navigate(['/']);
       },
@@ -111,6 +121,13 @@ export class Login implements CanDeactivateComponent {
         this.errorHandler.setError(errorMessage);
       },
     });
+  }
+
+  toggleMode(): void {
+    this.isRegisterMode = !this.isRegisterMode;
+    this.submitted = false;
+    this.errorHandler.clearError();
+    this.cdr.markForCheck();
   }
 
   clearError() {

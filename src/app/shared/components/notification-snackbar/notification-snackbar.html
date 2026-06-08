@@ -1,0 +1,11 @@
+<aside class="snackbar-stack" aria-live="polite" aria-label="Notifications">
+    @for (notification of notifications$ | async; track notification.id) {
+    <section class="snackbar" [ngClass]="notification.type">
+        <span class="snackbar-indicator" aria-hidden="true"></span>
+        <p>{{ notification.message }}</p>
+        <button type="button" aria-label="Dismiss notification" (click)="notificationService.dismiss(notification.id)">
+            ×
+        </button>
+    </section>
+    }
+</aside>

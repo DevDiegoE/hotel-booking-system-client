@@ -18,6 +18,7 @@ import { CurrencyFormatPipe } from '../../pipes/currency-format.pipe';
 import { SearchFiltersComponent } from '../../../search-filters/search-filters';
 import { Room } from '../../models/room.model';
 import { SearchResultsService } from '../../services/search-results.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'app-header',
@@ -40,6 +41,7 @@ export class Header implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private searchResultsService = inject(SearchResultsService);
+  private notifications = inject(NotificationService);
 
   userBookings$: Observable<UserBooking[]> = of([]);
   showUserDropdown = false;
@@ -55,6 +57,10 @@ export class Header implements OnInit {
 
   isAuthenticated(): boolean {
     return this.loginService.isAuthenticated();
+  }
+
+  isAdmin(): boolean {
+    return this.loginService.isAdmin();
   }
 
   loadUserBookings(): void {
@@ -98,7 +104,7 @@ export class Header implements OnInit {
     ) {
       this.bookingService.cancelBooking(booking.id).subscribe({
         next: (response) => {
-          alert(`Booking cancelled successfully! ${response.message}`);
+          this.notifications.success(response.message);
           this.loadUserBookings();
           this.cdr.markForCheck();
         },
@@ -106,7 +112,7 @@ export class Header implements OnInit {
           const errorMessage =
             error.error?.message ||
             'Unable to cancel booking. Please try again or contact support.';
-          alert(`Cancellation failed: ${errorMessage}`);
+          this.notifications.error(errorMessage);
         },
       });
     }

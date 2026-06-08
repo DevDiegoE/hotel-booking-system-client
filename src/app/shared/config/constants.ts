@@ -40,6 +40,7 @@ export const UI_CONSTANTS = {
 
 export const STORAGE_KEYS = {
   USER_ID: 'user_id',
+  USER_ROLE: 'user_role',
   AUTH_TOKEN: 'auth_token',
   USER_PREFERENCES: 'user_preferences',
 } as const;

@@ -44,6 +44,9 @@
 
     <div class="user-actions">
         @if (isAuthenticated()) {
+        @if (isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active" class="login-link">Admin</a>
+        }
         <div class="user-dropdown-container">
             <button class="user-icon" (click)="toggleUserDropdown()">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"
@@ -63,6 +66,7 @@
             <div class="user-dropdown" (click)="closeDropdown()">
                 <div class="dropdown-header">
                     <h3>My Bookings</h3>
+                    <a routerLink="/my-bookings" (click)="closeDropdown()">View all</a>
                 </div>
 
                 <div class="bookings-list">

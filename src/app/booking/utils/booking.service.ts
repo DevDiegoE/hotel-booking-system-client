@@ -8,6 +8,14 @@ import {
   CreateBookingResponse,
   UserBooking,
   CancellationResponse,
+  GuestCheckoutInfo,
+  GuestProfile,
+  HotelPolicy,
+  Payment,
+  PaymentConfirmationResponse,
+  CheckoutSessionResponse,
+  PaymentIntentResponse,
+  RatePlan,
 } from './booking.model';
 import { Hotel } from '../../shared/models/hotel.model';
 import { Room } from '../../shared/models/room.model';
@@ -43,8 +51,8 @@ export class BookingService {
   updateBooking(
     bookingId: string,
     bookingData: Partial<CreateBookingRequest>
-  ): Observable<CreateBookingResponse> {
-    return this.http.put<CreateBookingResponse>(
+  ): Observable<UserBooking> {
+    return this.http.put<UserBooking>(
       `${this.apiUrl}/bookings/${bookingId}`,
       bookingData
     );
@@ -81,6 +89,82 @@ export class BookingService {
 
   getAllPromotions(): Observable<Promotion[]> {
     return this.http.get<Promotion[]>(`${this.apiUrl}/promotions`);
+  }
+
+  getHotelPolicy(hotelId: string): Observable<HotelPolicy> {
+    return this.http.get<HotelPolicy>(
+      `${this.apiUrl}/operations/public/policies/${hotelId}`
+    );
+  }
+
+  getRatePlans(hotelId: string): Observable<RatePlan[]> {
+    return this.http.get<RatePlan[]>(
+      `${this.apiUrl}/operations/public/rate-plans`,
+      { params: { hotelId } }
+    );
+  }
+
+  upsertGuestProfile(
+    guest: Omit<GuestCheckoutInfo, 'paymentMethod' | 'cardName' | 'cardLast4'>
+  ): Observable<GuestProfile> {
+    return this.http.post<GuestProfile>(
+      `${this.apiUrl}/operations/guest-profiles`,
+      guest
+    );
+  }
+
+  createGuestPayment(
+    bookingId: string,
+    payment: {
+      amount: number;
+      method: GuestCheckoutInfo['paymentMethod'];
+      guestProfileId?: string;
+      transactionRef?: string;
+    }
+  ): Observable<Payment> {
+    return this.http.post<Payment>(
+      `${this.apiUrl}/operations/bookings/${bookingId}/guest-payment`,
+      payment
+    );
+  }
+
+  createPaymentIntent(
+    bookingId: string,
+    payment: {
+      amount: number;
+      method: GuestCheckoutInfo['paymentMethod'];
+      guestProfileId?: string;
+    }
+  ): Observable<PaymentIntentResponse> {
+    return this.http.post<PaymentIntentResponse>(
+      `${this.apiUrl}/operations/bookings/${bookingId}/payment-intents`,
+      payment
+    );
+  }
+
+  createCheckoutSession(
+    bookingId: string,
+    payment: {
+      amount: number;
+      guestProfileId?: string;
+      hotelName?: string;
+      returnUrl: string;
+    }
+  ): Observable<CheckoutSessionResponse> {
+    return this.http.post<CheckoutSessionResponse>(
+      `${this.apiUrl}/operations/bookings/${bookingId}/checkout-session`,
+      payment
+    );
+  }
+
+  confirmPayment(
+    paymentId: string,
+    confirmation: { cardLast4?: string }
+  ): Observable<PaymentConfirmationResponse> {
+    return this.http.post<PaymentConfirmationResponse>(
+      `${this.apiUrl}/operations/payments/${paymentId}/confirm`,
+      confirmation
+    );
   }
 
   checkRoomAvailability(

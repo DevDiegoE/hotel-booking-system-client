@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+
+import { NotificationService } from './notification.service';
 
 export interface ErrorInfo {
   message: string;
@@ -8,8 +10,9 @@ export interface ErrorInfo {
   id: string;
 }
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class ErrorHandlerService {
+  private readonly notifications = inject(NotificationService);
   private errors$ = new BehaviorSubject<ErrorInfo[]>([]);
   private currentError$ = new BehaviorSubject<string>('');
 
@@ -38,10 +41,19 @@ export class ErrorHandlerService {
     if (type === 'error') {
       this.currentError$.next(message);
     }
+
+    if (type === 'warning') {
+      this.notifications.warning(message);
+    } else if (type === 'info') {
+      this.notifications.info(message);
+    } else {
+      this.notifications.error(message);
+    }
   }
 
   setError(message: string): void {
     this.currentError$.next(message);
+    this.notifications.error(message);
   }
 
   clearError(): void {

@@ -5,6 +5,11 @@ export interface LoginCredentials {
 
 export interface AuthResponse {
   token: string;
+  user?: {
+    id: string;
+    email: string;
+    role: 'user' | 'admin';
+  };
 }
 
 export interface AuthError {

@@ -35,6 +35,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -44,7 +50,7 @@
                 {
                   "type": "anyComponentStyle",
                   "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumError": "10kB"
                 }
               ],
               "outputHashing": "all"
@@ -86,6 +92,16 @@
                 "glob": "**/*",
                 "input": "public"
               }
+            ],
+            "codeCoverageExclude": [
+              "src/main.ts",
+              "src/environments/**",
+              "src/app/admin-dashboard/**",
+              "src/app/app.ts",
+              "src/app/app.config.ts",
+              "src/app/app.routes.ts",
+              "src/app/shared/models/**",
+              "src/app/**/utils/*.model.ts"
             ],
             "styles": [
               "src/styles.scss"

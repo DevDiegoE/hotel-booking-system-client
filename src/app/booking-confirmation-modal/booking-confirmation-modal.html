@@ -1,9 +1,12 @@
 @if (isVisible && bookingData) {
-<div class="modal-backdrop" (click)="onModalClick($event)">
+<div class="modal-backdrop" (click)="onModalClick($event)" data-testid="checkout-modal">
     <div class="modal-container">
         <div class="modal-header">
-            <h2 class="modal-title">Booking Details</h2>
-            <button class="close-button" (click)="onCancelBooking()" type="button">
+            <div>
+                <p class="modal-kicker">Secure checkout</p>
+                <h2 class="modal-title">Complete your reservation</h2>
+            </div>
+            <button class="close-button" (click)="onCancelBooking()" type="button" aria-label="Close checkout">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -13,119 +16,199 @@
         </div>
 
         <div class="modal-body">
-            <!-- Booking Date Section -->
-            <div class="booking-date-section">
-                <h3>Booking Date</h3>
-                <div class="date-info">
-                    <div class="date-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"></path>
-                            <path d="M5 7h14v2H5z"></path>
-                            <path d="M5 3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5z"></path>
-                        </svg>
-                        <span class="label">Arrival</span>
-                        <span class="date">{{ formatDate(bookingData.checkInDate) }}</span>
+            <section class="checkout-grid">
+                <div class="checkout-main">
+                    <div class="checkout-section">
+                        <h3>Guest information</h3>
+                        <div class="form-grid">
+                            <label class="field">
+                                Full name
+                                <input type="text" [(ngModel)]="fullName" autocomplete="name" data-testid="guest-name"
+                                    (ngModelChange)="onCheckoutFieldChange()" />
+                            </label>
+                            <label class="field">
+                                Email
+                                <input type="email" [(ngModel)]="email" autocomplete="email" data-testid="guest-email"
+                                    (ngModelChange)="onCheckoutFieldChange()" />
+                            </label>
+                            <label class="field phone-field">
+                                Phone
+                                <div class="phone-control">
+                                    <select [(ngModel)]="phoneCountryCode" aria-label="Country calling code"
+                                        data-testid="phone-country-code" (ngModelChange)="onCheckoutFieldChange()">
+                                        @for (item of countryCodes; track item.code + item.country) {
+                                        <option [value]="item.code">{{ item.code }} {{ item.country }}</option>
+                                        }
+                                    </select>
+                                    <input type="tel" [(ngModel)]="phone" autocomplete="tel-national"
+                                        placeholder="70000000" data-testid="guest-phone"
+                                        (ngModelChange)="onCheckoutFieldChange()" />
+                                </div>
+                            </label>
+                            <label class="field">
+                                Document ID
+                                <input type="text" [(ngModel)]="documentId" autocomplete="off"
+                                    data-testid="document-id" (ngModelChange)="onCheckoutFieldChange()" />
+                            </label>
+                            <label class="field">
+                                Country
+                                <select [(ngModel)]="country" autocomplete="country-name" data-testid="guest-country"
+                                    (ngModelChange)="onCheckoutFieldChange()">
+                                    @for (item of countryCodes; track item.country) {
+                                    <option [value]="item.country">{{ item.country }}</option>
+                                    }
+                                </select>
+                            </label>
+                            <label class="field wide">
+                                Special requests
+                                <textarea rows="3" [(ngModel)]="preferences"
+                                    placeholder="Arrival notes, accessibility needs, breakfast preferences"
+                                    data-testid="special-requests" (ngModelChange)="onCheckoutFieldChange()"></textarea>
+                            </label>
+                        </div>
+                        @if (submitted && getGuestValidationMessage()) {
+                        <p class="field-error">{{ getGuestValidationMessage() }}</p>
+                        }
                     </div>
-                    <div class="date-separator">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12,5 19,12 12,19"></polyline>
-                        </svg>
-                    </div>
-                    <div class="date-item">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M7 11h2v2H7zm0 4h2v2H7zm4-4h2v2h-2zm0 4h2v2h-2zm4-4h2v2h-2zm0 4h2v2h-2z"></path>
-                            <path d="M5 7h14v2H5z"></path>
-                            <path d="M5 3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5z"></path>
-                        </svg>
-                        <span class="label">Departure</span>
-                        <span class="date">{{ formatDate(bookingData.checkOutDate) }}</span>
-                    </div>
-                </div>
-                <div class="nights-info">
-                    {{ calculateNights() }} night{{ calculateNights() === 1 ? '' : 's' }}
-                </div>
-            </div>
 
-            <!-- Hotel and Room Details -->
-            <div class="booking-details-section">
-                <div class="detail-row">
-                    <span class="label">Hotel:</span>
-                    <span class="value">{{ bookingData.hotelName }}</span>
+                    <div class="checkout-section">
+                        <h3>Payment</h3>
+                        <div class="payment-options">
+                            <button type="button" [class.active]="paymentMethod === 'card'"
+                                (click)="onPaymentMethodChange('card')" data-testid="payment-card">
+                                Card
+                            </button>
+                            <button type="button" [class.active]="paymentMethod === 'cash'"
+                                (click)="onPaymentMethodChange('cash')" data-testid="payment-cash">
+                                Pay at hotel
+                            </button>
+                        </div>
+
+                        @if (paymentMethod === 'card') {
+                        <p class="payment-note" data-testid="payment-note">
+                            You will review the reservation here, then continue to Stripe's secure hosted checkout to
+                            enter card details.
+                        </p>
+                        } @else {
+                        <p class="payment-note">The reservation will be created and left pending for front desk payment.
+                        </p>
+                        }
+                    </div>
+
+                    @if (reviewStep) {
+                    <div class="checkout-section review-section" data-testid="payment-review">
+                        <h3>Review before payment</h3>
+                        <p>
+                            You are about to {{ paymentMethod === 'card' ? 'pay' : 'reserve' }}
+                            <strong>{{ bookingData.totalPrice | currencyFormat:'USD' }}</strong>
+                            for {{ bookingData.hotelName }}.
+                        </p>
+                        @if (paymentMethod === 'card') {
+                        <p>Payment method: card ending in {{ getCardEnding() }}.</p>
+                        } @else {
+                        <p>Payment method: pay at hotel. The booking will remain pending until payment is recorded.</p>
+                        }
+                        <button type="button" class="edit-review-button" (click)="editCheckout()"
+                            data-testid="edit-checkout">
+                            Edit details
+                        </button>
+                    </div>
+                    }
+
+                    <div class="checkout-section policy-section">
+                        <h3>Hotel policy</h3>
+                        <div class="policy-content">
+                            <ul class="policy-list">
+                                <li>Check-in from {{ bookingData.policy?.checkInTime || '15:00' }} and check-out by {{
+                                    bookingData.policy?.checkOutTime || '11:00' }}.</li>
+                                <li>Free cancellation up to {{ bookingData.policy?.cancellationHours || 48 }} hours
+                                    before arrival.</li>
+                                <li>Late cancellation fee: {{ bookingData.policy?.cancellationFeePercentage || 50 }}%.
+                                </li>
+                                <li>{{ bookingData.policy?.childrenPolicy || 'Children are welcome with adult supervision.'
+                                    }}</li>
+                                <li>{{ bookingData.policy?.petPolicy || 'Pets are not allowed unless approved by the property.'
+                                    }}</li>
+                            </ul>
+                        </div>
+
+                        <div class="policy-acceptance">
+                            <label class="checkbox-container" data-testid="accept-policy-control">
+                                <input type="checkbox" [(ngModel)]="acceptedPolicy" required data-testid="accept-policy"
+                                    (ngModelChange)="onCheckoutFieldChange()" />
+                                <span class="checkmark"></span>
+                                <span class="checkbox-text">
+                                    I accept the hotel policy, cancellation terms, and payment conditions.
+                                </span>
+                            </label>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="detail-row">
-                    <span class="label">Room{{ getTotalRooms() > 1 ? 's' : '' }}:</span>
-                    <div class="rooms-list">
+                <aside class="summary-panel">
+                    <div class="booking-date-section">
+                        <div class="date-info">
+                            <div class="date-item">
+                                <span class="label">Arrival</span>
+                                <span class="date">{{ formatDate(bookingData.checkInDate) }}</span>
+                            </div>
+                            <div class="date-separator">→</div>
+                            <div class="date-item">
+                                <span class="label">Departure</span>
+                                <span class="date">{{ formatDate(bookingData.checkOutDate) }}</span>
+                            </div>
+                        </div>
+                        <div class="nights-info">
+                            {{ calculateNights() }} night{{ calculateNights() === 1 ? '' : 's' }}
+                        </div>
+                    </div>
+
+                    <div class="summary-block">
+                        <h3>{{ bookingData.hotelName }}</h3>
                         @for (selection of bookingData.roomSelections; track selection.roomType) {
-                        <div class="room-item">
-                            {{ selection.quantity }}x {{ getRoomTypeName(selection.roomType) }}
+                        <div class="summary-line">
+                            <span>{{ selection.quantity }}x {{ getRoomTypeName(selection.roomType) }}</span>
+                        </div>
+                        }
+                        <div class="summary-line">
+                            <span>Guests</span>
+                            <strong>{{ bookingData.guests.count }}</strong>
+                        </div>
+                        @if (bookingData.ratePlan) {
+                        <div class="rate-plan">
+                            <strong>{{ bookingData.ratePlan.name }}</strong>
+                            <span>{{ bookingData.ratePlan.refundable ? 'Refundable' : 'Non-refundable' }}</span>
+                            <span>{{ bookingData.ratePlan.breakfastIncluded ? 'Breakfast included' : 'Room only' }}</span>
                         </div>
                         }
                     </div>
-                </div>
 
-                <div class="detail-row">
-                    <span class="label">Guests:</span>
-                    <span class="value">
-                        {{ bookingData.guests.count }} {{ bookingData.guests.type === 'adult' ? 'Adult' : 'Child' }}{{
-                        bookingData.guests.count > 1 ? 's' : '' }}
-                    </span>
-                </div>
-
-                <div class="detail-row total-price">
-                    <span class="label">Total Price:</span>
-                    <span class="value price">{{ bookingData.totalPrice | currencyFormat:'USD' }}</span>
-                </div>
-            </div>
-
-            <!-- Booking For Section -->
-            <div class="booking-for-section">
-                <h3>Booking for: {{ email || bookingData.userName }}</h3>
-            </div>
-
-            <!-- Cancellation Policy -->
-            <div class="policy-section">
-                <h3>Booking Cancellation Policy</h3>
-                <div class="policy-content">
-                    <ul class="policy-list">
-                        <li>A reservation can be cancelled three days prior to the reservation date.</li>
-                        <li>If you attempt to cancel an existing reservation and the cancellation date has expired, the
-                            transaction will be rejected and you will be forced to cover all payments.</li>
-                        <li>Refunds will be processed within 5-7 business days after cancellation.</li>
-                        <li>No-show reservations will be charged the full amount.</li>
-                    </ul>
-                </div>
-
-                <div class="policy-acceptance">
-                    <label class="checkbox-container">
-                        <input type="checkbox" [(ngModel)]="acceptedPolicy" required />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-text">
-                            I have read and accept the booking cancellation policy
-                        </span>
-                    </label>
-                </div>
-            </div>
+                    <div class="price-breakdown">
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>{{ bookingData.subtotal | currencyFormat:'USD' }}</strong>
+                        </div>
+                        <div>
+                            <span>Taxes</span>
+                            <strong>{{ bookingData.taxAmount | currencyFormat:'USD' }}</strong>
+                        </div>
+                        <div class="total">
+                            <span>Total</span>
+                            <strong>{{ bookingData.totalPrice | currencyFormat:'USD' }}</strong>
+                        </div>
+                    </div>
+                </aside>
+            </section>
         </div>
 
         <div class="modal-footer">
             <button class="cancel-button" (click)="onCancelBooking()" type="button">
                 Cancel
             </button>
-            <button class="confirm-button" (click)="onConfirmBooking()" type="button" [disabled]="!isFormValid()"
-                [class.disabled]="!isFormValid()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                Confirm Booking
+            <button class="confirm-button" (click)="onConfirmBooking()" type="button"
+                [disabled]="!isFormValid()" [class.disabled]="!isFormValid()"
+                data-testid="confirm-checkout">
+                {{ isProcessing ? 'Processing...' : (reviewStep ? (paymentMethod === 'card' ? 'Continue to Stripe' : 'Confirm reservation') : 'Review and continue') }}
             </button>
         </div>
     </div>

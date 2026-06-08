@@ -1,0 +1,65 @@
+.cancellation-page {
+  width: min(760px, calc(100% - 32px));
+  margin: 48px auto;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e2e8df;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.eyebrow {
+  color: #4a7c2c;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 16px;
+}
+
+.alert {
+  border-radius: 8px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+}
+
+.alert.error {
+  background: #fdecec;
+  color: #9f1d1d;
+}
+
+.alert.success {
+  background: #edf7ed;
+  color: #2f6b23;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+button,
+a {
+  border-radius: 8px;
+  font-weight: 700;
+  padding: 10px 14px;
+  text-decoration: none;
+}
+
+.danger-button {
+  background: #fff;
+  border: 1px solid #c93a3a;
+  color: #b42318;
+}
+
+a {
+  background: #4a7c2c;
+  color: #fff;
+}

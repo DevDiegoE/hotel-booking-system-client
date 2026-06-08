@@ -6,13 +6,13 @@ import {
   OnInit,
 } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { map, shareReplay, switchMap } from 'rxjs';
+import { combineLatest, map, shareReplay, switchMap, take } from 'rxjs';
 
 import { BookingService } from './utils/booking.service';
 import {
   CreateBookingRequest,
-  CreateBookingResponse,
   BookingConfirmationData,
+  RatePlan,
 } from './utils/booking.model';
 import { Room } from '../shared/models/room.model';
 import { CanDeactivateComponent } from '../shared/guards/form.guard';
@@ -28,11 +28,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe } from '@angular/common';
-import { BookingConfirmationModal } from '../booking-confirmation-modal/booking-confirmation-modal';
 
 import { ValidationService } from '../shared/services/validation.service';
 import { UtilityService } from '../shared/services/utility.service';
 import { ErrorHandlerService } from '../shared/services/error-handler.service';
+import { NotificationService } from '../shared/services/notification.service';
 import { ROOM_TYPES, ROOM_CAPACITY } from '../shared/config/constants';
 
 @Component({
@@ -48,7 +48,6 @@ import { ROOM_TYPES, ROOM_CAPACITY } from '../shared/config/constants';
     MatFormFieldModule,
     MatInputModule,
     MatNativeDateModule,
-    BookingConfirmationModal,
   ],
   providers: [
     BookingService,
@@ -68,6 +67,7 @@ export class Booking implements CanDeactivateComponent, OnInit {
   private readonly validationService = inject(ValidationService);
   private readonly utilityService = inject(UtilityService);
   private readonly errorHandler = inject(ErrorHandlerService);
+  private readonly notifications = inject(NotificationService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly loginService = inject(LoginService);
 
@@ -89,6 +89,16 @@ export class Booking implements CanDeactivateComponent, OnInit {
 
   promotions$ = this.bookingService.getAllPromotions().pipe(shareReplay(1));
 
+  policy$ = this.hotelId$.pipe(
+    switchMap((id) => this.bookingService.getHotelPolicy(id)),
+    shareReplay(1)
+  );
+
+  ratePlans$ = this.hotelId$.pipe(
+    switchMap((id) => this.bookingService.getRatePlans(id)),
+    shareReplay(1)
+  );
+
   today: Date = new Date();
   arrivalDate: Date = new Date(Date.now() + 24 * 60 * 60 * 1000);
   departureDate: Date = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
@@ -100,11 +110,11 @@ export class Booking implements CanDeactivateComponent, OnInit {
   appliedPromotions: string[] = [];
   originalTotalPrice: number = 0;
   guests = { type: 'adult' as const, count: 2 };
+  selectedRatePlanId = '';
 
   readonly roomTypeNames = ROOM_TYPES;
   readonly roomCapacity = ROOM_CAPACITY;
 
-  showConfirmationModal = false;
   confirmationData: BookingConfirmationData | null = null;
 
   constructor() {
@@ -155,6 +165,60 @@ export class Booking implements CanDeactivateComponent, OnInit {
   canIncrement(room: Room & { quantity: number }): boolean {
     const availableCount = this.roomAvailability[room.type] || 0;
     return room.quantity < availableCount;
+  }
+
+  calculateNights(): number {
+    return Math.max(
+      1,
+      this.utilityService.calculateDays(this.arrivalDate, this.departureDate)
+    );
+  }
+
+  getRoomSubtotal(room: Room & { quantity: number }): number {
+    return this.utilityService.calculateTotalPrice(room, this.calculateNights());
+  }
+
+  getSelectedRooms(
+    rooms: (Room & { quantity: number })[]
+  ): (Room & { quantity: number })[] {
+    return rooms.filter((room) => room.quantity > 0);
+  }
+
+  hasSelectedRooms(rooms: (Room & { quantity: number })[]): boolean {
+    return this.getTotalRoomsFromList(rooms) > 0;
+  }
+
+  getTotalRoomsFromList(rooms: (Room & { quantity: number })[]): number {
+    return rooms.reduce((total, room) => total + room.quantity, 0);
+  }
+
+  getSelectedCapacity(rooms: (Room & { quantity: number })[]): number {
+    return rooms.reduce(
+      (total, room) => total + room.quantity * room.capacity,
+      0
+    );
+  }
+
+  getSelectionSubtotal(rooms: (Room & { quantity: number })[]): number {
+    return rooms.reduce((total, room) => total + this.getRoomSubtotal(room), 0);
+  }
+
+  getSelectionSummaryTitle(rooms: (Room & { quantity: number })[]): string {
+    const totalRooms = this.getTotalRoomsFromList(rooms);
+    if (totalRooms === 0) return 'No room selected';
+    return `${totalRooms} room${totalRooms === 1 ? '' : 's'} selected`;
+  }
+
+  isLowAvailability(roomType: string): boolean {
+    const available = this.getAvailableCount(roomType);
+    return available > 0 && available <= 3;
+  }
+
+  getRoomAvailabilityMessage(roomType: string): string {
+    const available = this.getAvailableCount(roomType);
+    if (available <= 0) return 'Not available for selected dates';
+    if (available <= 3) return `Only ${available} left for these dates`;
+    return `${available} rooms available`;
   }
 
   groupRoomsByType(rooms: Room[]): (Room & { quantity: number })[] {
@@ -274,83 +338,56 @@ export class Booking implements CanDeactivateComponent, OnInit {
       })
       .unsubscribe();
 
-    let finalPrice = this.calculateFinalPriceWithPromotions(basePrice);
+    const discountedSubtotal = this.calculateFinalPriceWithPromotions(basePrice);
 
-    const bookingRequest: CreateBookingRequest = {
-      userId: this.getCurrentUserId(),
-      hotelId: selectedRooms[0].hotelId,
-      roomSelections: roomSelections,
-      checkInDate: this.arrivalDate,
-      checkOutDate: this.departureDate,
-      totalPrice: finalPrice,
-      guests: { type: this.guests.type, count: this.guests.count },
-      appliedPromotions: this.appliedPromotions,
-    };
+    combineLatest([this.hotel$, this.policy$, this.ratePlans$])
+      .pipe(take(1))
+      .subscribe(([hotel, policy, ratePlans]) => {
+        const ratePlan = this.resolveSelectedRatePlan(ratePlans);
+        const pricedSubtotal = this.applyRatePlan(discountedSubtotal, ratePlan);
+        const taxAmount = this.roundMoney(
+          pricedSubtotal * ((policy?.taxPercentage || 0) / 100)
+        );
+        const finalPrice = this.roundMoney(pricedSubtotal + taxAmount);
 
-    this.hotel$
-      .subscribe((hotel) => {
         this.confirmationData = {
           hotelName: hotel?.name || 'Hotel',
           roomSelections: roomSelections,
           checkInDate: this.arrivalDate,
           checkOutDate: this.departureDate,
           guests: { type: this.guests.type, count: this.guests.count },
+          subtotal: pricedSubtotal,
+          taxAmount,
           totalPrice: finalPrice,
           userName: this.getCurrentUserName(),
           appliedPromotions: this.appliedPromotions,
+          policy,
+          ratePlan,
         };
 
-        this.showConfirmationModal = true;
+        const bookingRequest: CreateBookingRequest = {
+          userId: this.getCurrentUserId(),
+          hotelId: this.getCurrentHotelId(),
+          roomSelections: this.confirmationData.roomSelections,
+          checkInDate: this.confirmationData.checkInDate,
+          checkOutDate: this.confirmationData.checkOutDate,
+          totalPrice: this.confirmationData.totalPrice,
+          guests: this.confirmationData.guests,
+          appliedPromotions: this.confirmationData.appliedPromotions,
+          ratePlanId: this.confirmationData.ratePlan?._id,
+        };
+
+        sessionStorage.setItem(
+          'hotelCheckoutDraft',
+          JSON.stringify({
+            bookingRequest,
+            confirmationData: this.confirmationData,
+            createdAt: Date.now(),
+          })
+        );
+        this.router.navigate(['/booking', this.getCurrentHotelId(), 'checkout']);
         this.cdr.markForCheck();
-      })
-      .unsubscribe();
-  }
-
-  onConfirmBooking(contactInfo: { email: string; phone: string }): void {
-    if (!this.confirmationData) return;
-
-    const bookingRequest: CreateBookingRequest = {
-      userId: this.getCurrentUserId(),
-      hotelId: this.getCurrentHotelId(),
-      roomSelections: this.confirmationData.roomSelections,
-      checkInDate: this.confirmationData.checkInDate,
-      checkOutDate: this.confirmationData.checkOutDate,
-      totalPrice: this.confirmationData.totalPrice,
-      guests: this.confirmationData.guests,
-      appliedPromotions: this.confirmationData.appliedPromotions,
-    };
-
-    this.loading = true;
-    this.showConfirmationModal = false;
-    this.cdr.markForCheck();
-
-    this.bookingService.createBooking(bookingRequest).subscribe({
-      next: (res: CreateBookingResponse) => {
-        this.loading = false;
-        const roomText = res.totalRooms === 1 ? 'room' : 'rooms';
-        const bookingIds = res.bookings.map((b) => b.id).join(', ');
-        this.successMessage = `Booking successful! ${res.totalRooms} ${roomText} reserved. IDs: ${bookingIds}`;
-        this.errorHandler.clearError();
-
-        this.checkAvailability();
-
-        this.resetRoomQuantities();
-
-        this.cdr.markForCheck();
-
-        this.checkAvailability();
-
-        this.resetRoomQuantities();
-
-        this.cdr.markForCheck();
-      },
-      error: (error) => {
-        this.loading = false;
-        const errorMessage = this.errorHandler.handleApiError(error);
-        this.errorHandler.setError(errorMessage);
-        this.cdr.markForCheck();
-      },
-    });
+      });
   }
 
   private getCurrentUserId(): string {
@@ -371,12 +408,6 @@ export class Booking implements CanDeactivateComponent, OnInit {
     let hotelId = '';
     this.hotelId$.subscribe((id) => (hotelId = id)).unsubscribe();
     return hotelId;
-  }
-
-  onCancelModal(): void {
-    this.showConfirmationModal = false;
-    this.confirmationData = null;
-    this.cdr.markForCheck();
   }
 
   goBack(): void {
@@ -515,6 +546,47 @@ export class Booking implements CanDeactivateComponent, OnInit {
       .unsubscribe();
 
     return finalPrice;
+  }
+
+  selectRatePlan(ratePlanId: string): void {
+    this.selectedRatePlanId = ratePlanId;
+    this.cdr.markForCheck();
+  }
+
+  isSelectedRatePlan(plan: RatePlan, ratePlans: RatePlan[]): boolean {
+    return this.resolveSelectedRatePlan(ratePlans)?._id === plan._id;
+  }
+
+  private resolveSelectedRatePlan(ratePlans: RatePlan[]): RatePlan | undefined {
+    if (!ratePlans.length) return undefined;
+    return (
+      ratePlans.find((plan) => plan._id === this.selectedRatePlanId) ||
+      ratePlans.find((plan) => plan.refundable) ||
+      ratePlans[0]
+    );
+  }
+
+  private applyRatePlan(subtotal: number, ratePlan?: RatePlan): number {
+    if (!ratePlan) return this.roundMoney(subtotal);
+    const multiplier = this.includesWeekendStay()
+      ? ratePlan.weekendMultiplier
+      : ratePlan.weekdayMultiplier;
+    return this.roundMoney(subtotal * multiplier);
+  }
+
+  private includesWeekendStay(): boolean {
+    const cursor = new Date(this.arrivalDate);
+    const end = new Date(this.departureDate);
+    while (cursor < end) {
+      const day = cursor.getDay();
+      if (day === 0 || day === 6) return true;
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return false;
+  }
+
+  private roundMoney(value: number): number {
+    return Math.round(value * 100) / 100;
   }
 
   getPromotionStatusMessage(promotion: any): string {

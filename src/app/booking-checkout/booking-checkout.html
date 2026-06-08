@@ -1,0 +1,226 @@
+@if (bookingData) {
+<div class="checkout-page">
+    <header class="checkout-header">
+        <button type="button" class="back-button" (click)="goBack()" aria-label="Back to room selection">
+            <span aria-hidden="true">←</span>
+            Back to rooms
+        </button>
+        <div>
+            <p>Secure checkout</p>
+            <h1>Complete your reservation</h1>
+        </div>
+    </header>
+
+    <main class="checkout-layout">
+        <section class="checkout-main flow-panel">
+            <nav class="checkout-progress" aria-label="Checkout steps">
+                <span class="step" [class.active]="isStepActive(1)" [class.done]="isStepDone(1)"><strong>1</strong> Details</span>
+                <span class="step" [class.active]="isStepActive(2)" [class.done]="isStepDone(2)"><strong>2</strong> Payment</span>
+                <span class="step" [class.active]="isStepActive(3)"><strong>3</strong> Review</span>
+            </nav>
+
+            <section class="step-intro">
+                <h2>{{ getStepTitle() }}</h2>
+                <p>{{ getStepDescription() }}</p>
+            </section>
+
+            @if (currentStep === 1) {
+            <section class="checkout-section guest-section">
+                <div class="form-grid">
+                    <label [class.invalid]="shouldShowFieldError('fullName')">
+                        <span class="field-label">Full name</span>
+                        <input type="text" [(ngModel)]="fullName" autocomplete="name" data-testid="guest-name"
+                            [attr.aria-invalid]="shouldShowFieldError('fullName')"
+                            [attr.aria-describedby]="shouldShowFieldError('fullName') ? 'full-name-error' : null"
+                            (ngModelChange)="onFieldChange()" />
+                        <span id="full-name-error" class="field-hint"
+                            [class.visible]="shouldShowFieldError('fullName')">{{ getFieldError('fullName') }}</span>
+                    </label>
+                    <label [class.invalid]="shouldShowFieldError('email')">
+                        <span class="field-label">Email</span>
+                        <input type="email" [(ngModel)]="email" autocomplete="email" data-testid="guest-email"
+                            [attr.aria-invalid]="shouldShowFieldError('email')"
+                            [attr.aria-describedby]="shouldShowFieldError('email') ? 'email-error' : null"
+                            (ngModelChange)="onFieldChange()" />
+                        <span id="email-error" class="field-hint"
+                            [class.visible]="shouldShowFieldError('email')">{{ getFieldError('email') }}</span>
+                    </label>
+                    <label class="phone-field" [class.invalid]="shouldShowFieldError('phone')">
+                        <span class="field-label">Phone</span>
+                        <div class="phone-control">
+                            <select [(ngModel)]="phoneCountryCode" data-testid="phone-country-code"
+                                (ngModelChange)="onFieldChange()">
+                                @for (item of countryCodes; track item.code + item.country) {
+                                <option [value]="item.code">{{ item.code }} {{ item.country }}</option>
+                                }
+                            </select>
+                            <input type="tel" [(ngModel)]="phone" placeholder="70000000" data-testid="guest-phone"
+                                [attr.aria-invalid]="shouldShowFieldError('phone')"
+                                [attr.aria-describedby]="shouldShowFieldError('phone') ? 'phone-error' : null"
+                                (ngModelChange)="onFieldChange()" />
+                        </div>
+                        <span id="phone-error" class="field-hint"
+                            [class.visible]="shouldShowFieldError('phone')">{{ getFieldError('phone') }}</span>
+                    </label>
+                    <label [class.invalid]="shouldShowFieldError('documentId')">
+                        <span class="field-label">Document ID</span>
+                        <input type="text" [(ngModel)]="documentId" data-testid="document-id"
+                            [attr.aria-invalid]="shouldShowFieldError('documentId')"
+                            [attr.aria-describedby]="shouldShowFieldError('documentId') ? 'document-id-error' : null"
+                            (ngModelChange)="onFieldChange()" />
+                        <span id="document-id-error" class="field-hint"
+                            [class.visible]="shouldShowFieldError('documentId')">{{ getFieldError('documentId') }}</span>
+                    </label>
+                    <label [class.invalid]="shouldShowFieldError('country')">
+                        <span class="field-label">Country</span>
+                        <select [(ngModel)]="country" data-testid="guest-country"
+                            [attr.aria-invalid]="shouldShowFieldError('country')"
+                            [attr.aria-describedby]="shouldShowFieldError('country') ? 'country-error' : null"
+                            (ngModelChange)="onFieldChange()">
+                            @for (item of countryCodes; track item.country) {
+                            <option [value]="item.country">{{ item.country }}</option>
+                            }
+                        </select>
+                        <span id="country-error" class="field-hint"
+                            [class.visible]="shouldShowFieldError('country')">{{ getFieldError('country') }}</span>
+                    </label>
+                    <label class="wide">
+                        <span class="field-label">Special requests</span>
+                        <textarea rows="3" [(ngModel)]="preferences"
+                            placeholder="Arrival notes, accessibility needs, breakfast preferences"
+                            (ngModelChange)="onFieldChange()"></textarea>
+                    </label>
+                </div>
+            </section>
+            }
+
+            @if (currentStep === 2) {
+            <div class="checkout-secondary">
+                <section class="checkout-section compact-section">
+                    <h2>Payment</h2>
+                    <div class="payment-options">
+                        <button type="button" [class.active]="paymentMethod === 'card'"
+                            (click)="onPaymentMethodChange('card')">Card with Stripe</button>
+                        <button type="button" [class.active]="paymentMethod === 'cash'"
+                            (click)="onPaymentMethodChange('cash')">Pay at hotel</button>
+                    </div>
+                    <p class="payment-note">
+                        @if (paymentMethod === 'card') {
+                        Card details are entered on Stripe's secure hosted checkout.
+                        } @else {
+                        Your booking will remain pending until the front desk records payment.
+                        }
+                    </p>
+                </section>
+
+                <section class="checkout-section compact-section">
+                    <h2>Hotel policy</h2>
+                    <ul class="policy-list">
+                        <li>Check-in {{ bookingData.policy?.checkInTime || '15:00' }} · check-out {{
+                            bookingData.policy?.checkOutTime || '11:00' }}.</li>
+                        <li>Free cancellation up to {{ bookingData.policy?.cancellationHours || 48 }} hours before arrival.
+                        </li>
+                        <li>Late cancellation fee: {{ bookingData.policy?.cancellationFeePercentage || 50 }}%.</li>
+                        <li>{{ bookingData.policy?.childrenPolicy || 'Children are welcome with adult supervision.' }}</li>
+                        <li>{{ bookingData.policy?.petPolicy || 'Pets are not allowed unless approved by the property.' }}
+                        </li>
+                    </ul>
+                    <label class="policy-check" [class.invalid]="shouldShowFieldError('acceptedPolicy')">
+                        <input type="checkbox" [(ngModel)]="acceptedPolicy" data-testid="accept-policy"
+                            [attr.aria-invalid]="shouldShowFieldError('acceptedPolicy')"
+                            [attr.aria-describedby]="shouldShowFieldError('acceptedPolicy') ? 'policy-error' : null"
+                            (ngModelChange)="onFieldChange()" />
+                        <span>I accept policies and payment conditions.</span>
+                    </label>
+                    @if (shouldShowFieldError('acceptedPolicy')) {
+                    <p id="policy-error" class="field-hint policy-error">{{ getFieldError('acceptedPolicy') }}</p>
+                    }
+                </section>
+            </div>
+            }
+
+            @if (currentStep === 3) {
+            <section class="checkout-section review-section" data-testid="payment-review">
+                <div class="review-grid">
+                    <div>
+                        <span>Guest</span>
+                        <strong>{{ fullName }}</strong>
+                        <small>{{ email }}</small>
+                    </div>
+                    <div>
+                        <span>Phone</span>
+                        <strong>{{ phoneCountryCode }} {{ phone }}</strong>
+                        <small>{{ country }}</small>
+                    </div>
+                    <div>
+                        <span>Payment</span>
+                        <strong>{{ paymentMethod === 'card' ? 'Card with Stripe' : 'Pay at hotel' }}</strong>
+                        <small>{{ paymentMethod === 'card' ? 'You will enter card details in Stripe.' : 'Payment remains pending at the hotel.' }}</small>
+                    </div>
+                    <div>
+                        <span>Total</span>
+                        <strong>{{ bookingData.totalPrice | currencyFormat:'USD' }}</strong>
+                        <small>{{ calculateNights() }} night{{ calculateNights() === 1 ? '' : 's' }} at {{ bookingData.hotelName }}</small>
+                    </div>
+                </div>
+            </section>
+            }
+
+            @if (errorMessage) {
+            <p class="field-error">{{ errorMessage }}</p>
+            }
+
+            <div class="step-actions">
+                @if (currentStep > 1) {
+                <button type="button" class="secondary-action" (click)="goToPreviousStep()">Back</button>
+                }
+                @if (currentStep < 3) {
+                <button type="button" class="confirm-button" (click)="goToNextStep()">Next</button>
+                } @else {
+                <button type="button" class="confirm-button" [disabled]="loading" (click)="onSubmit()"
+                    data-testid="confirm-checkout">
+                    {{ loading ? 'Processing...' : (paymentMethod === 'card' ? 'Continue to Stripe' : 'Confirm reservation') }}
+                </button>
+                }
+            </div>
+        </section>
+
+        <aside class="summary-panel" aria-label="Reservation summary">
+            <div class="date-card">
+                <div class="date-item">
+                    <span class="date-label">Arrival</span>
+                    <strong>{{ formatDate(bookingData.checkInDate) }}</strong>
+                </div>
+                <span class="date-divider" aria-hidden="true">→</span>
+                <div class="date-item">
+                    <span class="date-label">Departure</span>
+                    <strong>{{ formatDate(bookingData.checkOutDate) }}</strong>
+                </div>
+                <small class="nights-pill">{{ calculateNights() }} night{{ calculateNights() === 1 ? '' : 's' }}</small>
+            </div>
+
+            <h2>{{ bookingData.hotelName }}</h2>
+            @for (selection of bookingData.roomSelections; track selection.roomType) {
+            <p class="room-summary">{{ selection.quantity }}x {{ getRoomTypeName(selection.roomType) }}</p>
+            }
+            <div class="summary-line"><span>Guests</span><strong>{{ bookingData.guests.count }}</strong></div>
+            @if (bookingData.ratePlan) {
+            <div class="rate-plan">
+                <strong>{{ bookingData.ratePlan.name }}</strong>
+                <div class="rate-plan-meta">
+                    <span>{{ bookingData.ratePlan.refundable ? 'Refundable' : 'Non-refundable' }}</span>
+                    <span>{{ bookingData.ratePlan.breakfastIncluded ? 'Breakfast included' : 'Room only' }}</span>
+                </div>
+            </div>
+            }
+            <div class="price-breakdown">
+                <div><span>Subtotal</span><strong>{{ bookingData.subtotal | currencyFormat:'USD' }}</strong></div>
+                <div><span>Taxes</span><strong>{{ bookingData.taxAmount | currencyFormat:'USD' }}</strong></div>
+                <div class="total"><span>Total</span><strong>{{ bookingData.totalPrice | currencyFormat:'USD' }}</strong></div>
+            </div>
+
+            <p class="summary-note">You will confirm the booking in step 3.</p>
+        </aside>
+    </main>
+</div>
+}

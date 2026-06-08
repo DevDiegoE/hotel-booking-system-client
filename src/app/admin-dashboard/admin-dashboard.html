@@ -1,0 +1,426 @@
+<main class="admin-page">
+    <section class="admin-header">
+        <div>
+            <p class="eyebrow">Operations</p>
+            <h1>Hotel management</h1>
+        </div>
+        <button type="button" class="secondary-button" (click)="loadAll()" [disabled]="loading">Refresh</button>
+    </section>
+
+    <nav class="tabs" aria-label="Admin sections">
+        <button type="button" [class.active]="activeTab === 'hotels'" (click)="setTab('hotels')">Hotels</button>
+        <button type="button" [class.active]="activeTab === 'rooms'" (click)="setTab('rooms')">Rooms</button>
+        <button type="button" [class.active]="activeTab === 'promotions'" (click)="setTab('promotions')">Promotions</button>
+        <button type="button" [class.active]="activeTab === 'bookings'" (click)="setTab('bookings')">Bookings</button>
+        <button type="button" [class.active]="activeTab === 'operations'" (click)="setTab('operations')">Operations</button>
+    </nav>
+
+    @if (activeTab === 'hotels') {
+    <section class="admin-section">
+        <form class="admin-form" (ngSubmit)="saveHotel()">
+            <h2>{{ hotelForm._id ? 'Edit hotel' : 'New hotel' }}</h2>
+            <label>Name <input name="hotelName" [(ngModel)]="hotelForm.name" required /></label>
+            <label>Location <input name="hotelLocation" [(ngModel)]="hotelForm.location" required /></label>
+            <label>Description <textarea name="hotelDescription" [(ngModel)]="hotelForm.description"></textarea></label>
+            <label>Rating <input name="hotelRating" type="number" min="0" max="5" step="0.1" [(ngModel)]="hotelForm.rating" /></label>
+            <label>Image URL <input name="hotelImage" [(ngModel)]="hotelForm.imageUrl" /></label>
+            <div class="form-actions">
+                <button type="submit" class="primary-button">{{ hotelForm._id ? 'Save changes' : 'Create hotel' }}</button>
+                <button type="button" class="ghost-button" (click)="resetHotelForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="data-table">
+            @for (hotel of hotels; track hotel._id) {
+            <article class="data-row">
+                <div>
+                    <strong>{{ hotel.name }}</strong>
+                    <span>{{ hotel.location }} · {{ hotel.rating || 0 }}/5</span>
+                </div>
+                <div class="row-actions">
+                    <button type="button" (click)="editHotel(hotel)">Edit</button>
+                    <button type="button" class="danger" (click)="deleteHotel(hotel)">Delete</button>
+                </div>
+            </article>
+            }
+        </div>
+    </section>
+    }
+
+    @if (activeTab === 'rooms') {
+    <section class="admin-section">
+        <form class="admin-form" (ngSubmit)="saveRoom()">
+            <h2>{{ roomForm._id ? 'Edit room inventory' : 'New room inventory' }}</h2>
+            <label>Hotel
+                <select name="roomHotel" [(ngModel)]="roomForm.hotelId" required>
+                    <option value="">Select hotel</option>
+                    @for (hotel of hotels; track hotel._id) {
+                    <option [value]="hotel._id">{{ hotel.name }}</option>
+                    }
+                </select>
+            </label>
+            <label>Type
+                <select name="roomType" [(ngModel)]="roomForm.type">
+                    @for (roomType of roomTypes; track roomType.value) {
+                    <option [value]="roomType.value">{{ roomType.label }}</option>
+                    }
+                </select>
+            </label>
+            <label>Base price <input name="roomPrice" type="number" min="1" [(ngModel)]="roomForm.basePrice" /></label>
+            <label>Capacity <input name="roomCapacity" type="number" min="1" [(ngModel)]="roomForm.capacity" /></label>
+            <label>Total rooms <input name="roomTotal" type="number" min="1" [(ngModel)]="roomForm.totalRooms" /></label>
+            <label>Amenities <input name="roomAmenities" [(ngModel)]="roomForm.amenities" /></label>
+            <div class="form-actions">
+                <button type="submit" class="primary-button">{{ roomForm._id ? 'Save changes' : 'Create room' }}</button>
+                <button type="button" class="ghost-button" (click)="resetRoomForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="data-table">
+            @for (room of rooms; track room._id) {
+            <article class="data-row">
+                <div>
+                    <strong>{{ getHotelName(room.hotelId) }}</strong>
+                    <span>{{ room.type }} · {{ room.capacity }} guests · {{ room.totalRooms }} rooms · ${{ room.basePrice }}</span>
+                </div>
+                <div class="row-actions">
+                    <button type="button" (click)="editRoom(room)">Edit</button>
+                    <button type="button" class="danger" (click)="deleteRoom(room)">Delete</button>
+                </div>
+            </article>
+            }
+        </div>
+    </section>
+    }
+
+    @if (activeTab === 'promotions') {
+    <section class="admin-section">
+        <form class="admin-form" (ngSubmit)="savePromotion()">
+            <h2>{{ promotionForm._id ? 'Edit promotion' : 'New promotion' }}</h2>
+            <label>Name <input name="promoName" [(ngModel)]="promotionForm.name" required /></label>
+            <label>Description <textarea name="promoDescription" [(ngModel)]="promotionForm.description"></textarea></label>
+            <label>Type
+                <select name="promoType" [(ngModel)]="promotionForm.type">
+                    <option value="family-discount">Family discount</option>
+                    <option value="age-discount">Age discount</option>
+                </select>
+            </label>
+            <label>Minimum adults <input name="promoAdults" type="number" min="0" [(ngModel)]="promotionForm.minAdults" /></label>
+            <label>Free children under age <input name="promoChildren" type="number" min="0" [(ngModel)]="promotionForm.freeChildrenUnderAge" /></label>
+            <label>Start date <input name="promoStart" type="date" [(ngModel)]="promotionForm.startDate" /></label>
+            <label>End date <input name="promoEnd" type="date" [(ngModel)]="promotionForm.endDate" /></label>
+            <label>Discount % <input name="promoDiscount" type="number" min="0" max="100" [(ngModel)]="promotionForm.discountPercentage" /></label>
+            <div class="form-actions">
+                <button type="submit" class="primary-button">{{ promotionForm._id ? 'Save changes' : 'Create promotion' }}</button>
+                <button type="button" class="ghost-button" (click)="resetPromotionForm()">Clear</button>
+            </div>
+        </form>
+
+        <div class="data-table">
+            @for (promotion of promotions; track promotion._id) {
+            <article class="data-row">
+                <div>
+                    <strong>{{ promotion.name }}</strong>
+                    <span>{{ promotion.type }} · {{ promotion.discountPercentage }}%</span>
+                </div>
+                <div class="row-actions">
+                    <button type="button" (click)="editPromotion(promotion)">Edit</button>
+                    <button type="button" class="danger" (click)="deletePromotion(promotion)">Delete</button>
+                </div>
+            </article>
+            }
+        </div>
+    </section>
+    }
+
+    @if (activeTab === 'bookings') {
+    <section class="bookings-admin">
+        <div class="toolbar">
+            <label>Status
+                <select name="bookingStatusFilter" [(ngModel)]="bookingStatusFilter">
+                    <option value="all">All</option>
+                    @for (status of bookingStatuses; track status) {
+                    <option [value]="status">{{ status }}</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="data-table">
+            @for (booking of visibleBookings; track booking.id) {
+            <article class="data-row booking-row">
+                <div>
+                    <strong>{{ getHotelName(booking.hotelId) }}</strong>
+                    <span>{{ getBookingRooms(booking) }}</span>
+                    <span>{{ formatDate(booking.checkInDate) }} - {{ formatDate(booking.checkOutDate) }} · {{ booking.guests.count }} guest(s) · ${{ booking.totalPrice }}</span>
+                    <span>User: {{ booking.userId }}</span>
+                </div>
+                <div class="row-actions booking-actions">
+                    <select [ngModel]="booking.status" (ngModelChange)="updateBookingStatus(booking, $event)">
+                        @for (status of bookingStatuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                        }
+                    </select>
+                    @if (booking.status !== 'cancelled') {
+                    <button type="button" class="danger" (click)="cancelBookingAsAdmin(booking)">Cancel</button>
+                    }
+                </div>
+            </article>
+            } @empty {
+            <article class="empty-state">
+                <strong>No bookings found</strong>
+                <span>Reservations will appear here after guests book rooms.</span>
+            </article>
+            }
+        </div>
+    </section>
+    }
+
+    @if (activeTab === 'operations') {
+    <section class="operations-dashboard">
+        <div class="metrics-grid">
+            <article class="metric-card"><span>Occupancy</span><strong>{{ metrics?.occupancyRate || 0 }}%</strong></article>
+            <article class="metric-card"><span>Revenue</span><strong>${{ metrics?.revenue || 0 }}</strong></article>
+            <article class="metric-card"><span>ADR</span><strong>${{ metrics?.averageDailyRate || 0 }}</strong></article>
+            <article class="metric-card"><span>Open tasks</span><strong>{{ metrics?.openHousekeepingTasks || 0 }}</strong></article>
+        </div>
+
+        <section class="operations-shell">
+            <nav class="operations-nav" aria-label="Operations sections">
+                @for (section of operationsSections; track section.value) {
+                <button type="button" [class.active]="activeOperationsSection === section.value" (click)="setOperationsSection(section.value)">
+                    <strong>{{ section.label }}</strong>
+                    <span>{{ section.detail }}</span>
+                </button>
+                }
+            </nav>
+
+            <div class="operations-content">
+                @if (activeOperationsSection === 'front-desk') {
+                <section class="operations-panel">
+                    <div class="panel-heading">
+                        <div><p class="eyebrow">Front desk</p><h2>Today and upcoming stays</h2></div>
+                        <button type="button" class="secondary-button" (click)="loadOperations()">Refresh operations</button>
+                    </div>
+                    <div class="stay-board">
+                        @for (booking of frontDeskBookings; track booking.id) {
+                        <article class="stay-card">
+                            <div class="stay-card-main">
+                                <strong>{{ getHotelName(booking.hotelId) }}</strong>
+                                <span>{{ formatDate(booking.checkInDate) }} - {{ formatDate(booking.checkOutDate) }}</span>
+                                <span>Rooms: {{ getAssignedRoomNumbers(booking) }}</span>
+                            </div>
+                            <div class="status-strip">
+                                <span>{{ booking.status }}</span>
+                                <span>{{ booking.paymentStatus || 'unpaid' }}</span>
+                                <span>{{ booking.source || 'direct' }}</span>
+                            </div>
+                            <div class="row-actions booking-actions">
+                                <button type="button" (click)="assignFirstAvailableRoom(booking)">Assign room</button>
+                                <button type="button" (click)="checkInBooking(booking)">Check-in</button>
+                                <button type="button" (click)="checkOutBooking(booking)">Check-out</button>
+                                <button type="button" (click)="createPaymentForBooking(booking)">Record payment</button>
+                                <button type="button" (click)="sendBookingNotification(booking)">Notify</button>
+                            </div>
+                        </article>
+                        } @empty {
+                        <article class="empty-state"><strong>No active stays</strong><span>Active reservations will appear here.</span></article>
+                        }
+                    </div>
+                </section>
+                }
+
+                @if (activeOperationsSection === 'rooms') {
+                <section class="operations-grid">
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Inventory</p><h2>Physical rooms</h2></div></div>
+                        <form class="compact-form" (ngSubmit)="savePhysicalRoom()">
+                            <select name="physicalHotel" [(ngModel)]="physicalRoomForm.hotelId" required>
+                                @for (hotel of hotels; track hotel._id) { <option [value]="hotel._id">{{ hotel.name }}</option> }
+                            </select>
+                            <select name="physicalType" [(ngModel)]="physicalRoomForm.roomType">
+                                @for (roomType of roomTypes; track roomType.value) { <option [value]="roomType.value">{{ roomType.label }}</option> }
+                            </select>
+                            <input name="physicalNumber" placeholder="Room number" [(ngModel)]="physicalRoomForm.roomNumber" required />
+                            <input name="physicalFloor" type="number" min="1" [(ngModel)]="physicalRoomForm.floor" />
+                            <select name="physicalStatus" [(ngModel)]="physicalRoomForm.status">
+                                @for (status of roomStatuses; track status) { <option [value]="status">{{ status }}</option> }
+                            </select>
+                            <button type="submit" class="primary-button">{{ physicalRoomForm._id ? 'Save room' : 'Add room' }}</button>
+                        </form>
+                        <div class="room-status-grid">
+                            @for (room of physicalRooms; track room._id) {
+                            <button type="button" class="room-tile" [class]="room.status" (click)="editPhysicalRoom(room)">
+                                <strong>{{ room.roomNumber }}</strong>
+                                <span>{{ room.roomType }}</span>
+                                <small>{{ room.status }}</small>
+                            </button>
+                            }
+                        </div>
+                    </article>
+
+                    <article class="operations-panel">
+                        <div class="panel-heading">
+                            <div><p class="eyebrow">Policy</p><h2>Hotel rules</h2></div>
+                            <select name="policyHotel" [(ngModel)]="selectedOperationsHotelId" (ngModelChange)="loadPolicy($event)">
+                                @for (hotel of hotels; track hotel._id) { <option [value]="hotel._id">{{ hotel.name }}</option> }
+                            </select>
+                        </div>
+                        <form class="compact-form" (ngSubmit)="savePolicy()">
+                            <input name="checkInTime" type="time" [(ngModel)]="policyForm.checkInTime" />
+                            <input name="checkOutTime" type="time" [(ngModel)]="policyForm.checkOutTime" />
+                            <input name="cancelHours" type="number" min="0" [(ngModel)]="policyForm.cancellationHours" placeholder="Cancellation hours" />
+                            <input name="cancelFee" type="number" min="0" max="100" [(ngModel)]="policyForm.cancellationFeePercentage" placeholder="Cancellation fee %" />
+                            <input name="tax" type="number" min="0" [(ngModel)]="policyForm.taxPercentage" placeholder="Tax %" />
+                            <input name="extraGuestFee" type="number" min="0" [(ngModel)]="policyForm.extraGuestFee" placeholder="Extra guest fee" />
+                            <textarea name="childrenPolicy" [(ngModel)]="policyForm.childrenPolicy" placeholder="Children policy"></textarea>
+                            <textarea name="petPolicy" [(ngModel)]="policyForm.petPolicy" placeholder="Pet policy"></textarea>
+                            <button type="submit" class="primary-button">Save policy</button>
+                        </form>
+                    </article>
+                </section>
+                }
+
+                @if (activeOperationsSection === 'revenue') {
+                <section class="operations-grid">
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Rates</p><h2>Rate plans</h2></div></div>
+                        <form class="compact-form" (ngSubmit)="saveRatePlan()">
+                            <select name="rateHotel" [(ngModel)]="ratePlanForm.hotelId" required>
+                                @for (hotel of hotels; track hotel._id) { <option [value]="hotel._id">{{ hotel.name }}</option> }
+                            </select>
+                            <input name="rateName" placeholder="Plan name" [(ngModel)]="ratePlanForm.name" required />
+                            <select name="rateRoomType" [(ngModel)]="ratePlanForm.roomType">
+                                <option value="">All room types</option>
+                                @for (roomType of roomTypes; track roomType.value) { <option [value]="roomType.value">{{ roomType.label }}</option> }
+                            </select>
+                            <label><input name="refundable" type="checkbox" [(ngModel)]="ratePlanForm.refundable" /> Refundable</label>
+                            <label><input name="breakfast" type="checkbox" [(ngModel)]="ratePlanForm.breakfastIncluded" /> Breakfast</label>
+                            <input name="weekdayMultiplier" type="number" step="0.01" min="0" [(ngModel)]="ratePlanForm.weekdayMultiplier" />
+                            <input name="weekendMultiplier" type="number" step="0.01" min="0" [(ngModel)]="ratePlanForm.weekendMultiplier" />
+                            <input name="minNights" type="number" min="1" [(ngModel)]="ratePlanForm.minNights" />
+                            <button type="submit" class="primary-button">{{ ratePlanForm._id ? 'Save plan' : 'Create plan' }}</button>
+                        </form>
+                        <div class="mini-list">
+                            @for (ratePlan of ratePlans; track ratePlan._id) {
+                            <button type="button" class="mini-row" (click)="editRatePlan(ratePlan)">
+                                <strong>{{ ratePlan.name }}</strong>
+                                <span>{{ getHotelName(ratePlan.hotelId) }} · {{ ratePlan.refundable ? 'Refundable' : 'Non-refundable' }}</span>
+                            </button>
+                            }
+                        </div>
+                    </article>
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Payments</p><h2>Outstanding balances</h2></div></div>
+                        <div class="mini-list">
+                            @for (booking of unpaidBookings; track booking.id) {
+                            <div class="mini-row static">
+                                <strong>${{ booking.totalPrice }} · {{ getHotelName(booking.hotelId) }}</strong>
+                                <span>{{ formatDate(booking.checkInDate) }} · {{ booking.paymentStatus || 'unpaid' }}</span>
+                                <button type="button" (click)="createPaymentForBooking(booking)">Record payment</button>
+                            </div>
+                            } @empty {
+                            <div class="mini-row static"><strong>No outstanding payments</strong><span>Paid reservations are all caught up.</span></div>
+                            }
+                        </div>
+                    </article>
+                </section>
+                }
+
+                @if (activeOperationsSection === 'guests') {
+                <section class="operations-grid">
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Guest CRM</p><h2>Profile details</h2></div></div>
+                        <form class="compact-form" (ngSubmit)="saveGuestProfile()">
+                            <input name="guestName" placeholder="Full name" [(ngModel)]="guestForm.fullName" required />
+                            <input name="guestEmail" type="email" placeholder="Email" [(ngModel)]="guestForm.email" required />
+                            <input name="guestPhone" placeholder="Phone" [(ngModel)]="guestForm.phone" />
+                            <input name="guestDocument" placeholder="Document ID" [(ngModel)]="guestForm.documentId" />
+                            <input name="guestCountry" placeholder="Country" [(ngModel)]="guestForm.country" />
+                            <textarea name="guestPreferences" placeholder="Preferences" [(ngModel)]="guestForm.preferences"></textarea>
+                            <textarea name="guestNotes" placeholder="Internal notes" [(ngModel)]="guestForm.notes"></textarea>
+                            <button type="submit" class="primary-button">{{ guestForm._id ? 'Save guest' : 'Create guest' }}</button>
+                        </form>
+                    </article>
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Directory</p><h2>Guests</h2></div></div>
+                        <div class="mini-list">
+                            @for (guest of guests; track guest._id) {
+                            <button type="button" class="mini-row" (click)="editGuestProfile(guest)">
+                                <strong>{{ guest.fullName }}</strong>
+                                <span>{{ guest.email }} · {{ guest.country || 'No country' }}</span>
+                            </button>
+                            }
+                        </div>
+                    </article>
+                </section>
+                }
+
+                @if (activeOperationsSection === 'housekeeping') {
+                <section class="operations-grid">
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Housekeeping</p><h2>Create task</h2></div></div>
+                        <form class="compact-form" (ngSubmit)="saveHousekeepingTask()">
+                            <select name="taskHotel" [(ngModel)]="housekeepingForm.hotelId">
+                                @for (hotel of hotels; track hotel._id) { <option [value]="hotel._id">{{ hotel.name }}</option> }
+                            </select>
+                            <select name="taskRoom" [(ngModel)]="housekeepingForm.physicalRoomId">
+                                @for (room of physicalRooms; track room._id) { <option [value]="room._id">{{ room.roomNumber }} · {{ room.roomType }}</option> }
+                            </select>
+                            <input name="taskTitle" [(ngModel)]="housekeepingForm.title" />
+                            <select name="taskPriority" [(ngModel)]="housekeepingForm.priority">
+                                <option value="low">low</option><option value="normal">normal</option><option value="high">high</option>
+                            </select>
+                            <input name="taskAssignee" placeholder="Assigned to" [(ngModel)]="housekeepingForm.assignedTo" />
+                            <button type="submit" class="primary-button">Create task</button>
+                        </form>
+                    </article>
+                    <article class="operations-panel">
+                        <div class="panel-heading"><div><p class="eyebrow">Readiness</p><h2>Rooms needing attention</h2></div></div>
+                        <div class="mini-list">
+                            @for (room of roomsNeedingAttention; track room._id) {
+                            <button type="button" class="mini-row" (click)="editPhysicalRoom(room)">
+                                <strong>{{ room.roomNumber }} · {{ room.status }}</strong>
+                                <span>{{ getHotelName(room.hotelId) }} · {{ room.roomType }}</span>
+                            </button>
+                            }
+                        </div>
+                    </article>
+                    <article class="operations-panel wide">
+                        <div class="panel-heading"><div><p class="eyebrow">Task board</p><h2>Active housekeeping</h2></div></div>
+                        <div class="mini-list">
+                            @for (task of housekeepingTasks; track task._id) {
+                            <div class="mini-row static">
+                                <strong>{{ task.title }}</strong>
+                                <span>{{ getPhysicalRoomLabel(task.physicalRoomId) }} · {{ task.status }} · {{ task.priority }}</span>
+                                <select [ngModel]="task.status" (ngModelChange)="updateHousekeepingStatus(task, $event)">
+                                    @for (status of housekeepingStatuses; track status) { <option [value]="status">{{ status }}</option> }
+                                </select>
+                            </div>
+                            }
+                        </div>
+                    </article>
+                </section>
+                }
+
+                @if (activeOperationsSection === 'audit') {
+                <section class="operations-panel">
+                    <div class="panel-heading"><div><p class="eyebrow">Audit</p><h2>Recent administrative activity</h2></div></div>
+                    <div class="audit-list">
+                        @for (audit of auditLogs; track audit._id) {
+                        <article class="audit-row">
+                            <strong>{{ audit.action }}</strong>
+                            <span>{{ audit.entityType }} · {{ audit.actorRole || 'system' }} · {{ formatDate(audit.createdAt || '') }}</span>
+                            <small>{{ audit.entityId || 'No entity id' }}</small>
+                        </article>
+                        } @empty {
+                        <article class="empty-state"><strong>No audit logs yet</strong><span>Operational activity will appear here.</span></article>
+                        }
+                    </div>
+                </section>
+                }
+            </div>
+        </section>
+    </section>
+    }
+</main>

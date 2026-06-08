@@ -1,1 +1,22 @@
 <p>booking-cancellation works!</p>
+<main class="cancellation-page">
+    <section class="panel">
+        <p class="eyebrow">Booking cancellation</p>
+        <h1>Cancel booking</h1>
+
+        @if (cancellationPolicy$ | async; as policy) {
+        @if (policy.canCancel) {
+        <p>Your booking is still inside the cancellation window.</p>
+        <div class="actions">
+            <button type="button" class="danger-button" [disabled]="loading" (click)="confirmCancellation()">
+                Confirm cancellation
+            </button>
+            <a routerLink="/my-bookings">Keep booking</a>
+        </div>
+        } @else {
+        <p>{{ policy.reason || 'This booking cannot be cancelled.' }}</p>
+        <a routerLink="/my-bookings">Back to my bookings</a>
+        }
+        }
+    </section>
+</main>

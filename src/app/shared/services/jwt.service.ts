@@ -54,6 +54,14 @@ export class JwtService {
     return payload.email || null;
   }
 
+  getRoleFromToken(token: string): string | null {
+    const payload = this.decodeToken(token);
+    if (!payload) {
+      return null;
+    }
+    return typeof payload['role'] === 'string' ? payload['role'] : null;
+  }
+
   isTokenExpired(token: string): boolean {
     const payload = this.decodeToken(token);
     if (!payload || !payload.exp) {

@@ -5,10 +5,11 @@ import { Observable, catchError, throwError, tap } from 'rxjs';
 import { LoginCredentials, AuthResponse } from './login.model';
 import { JwtService } from '../../shared/services/jwt.service';
 import { STORAGE_KEYS } from '../../shared/config/constants';
+import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class LoginService {
-  private baseUrl = 'http://localhost:3333/api/v1/auth';
+  private baseUrl = `${environment.apiUrl}/auth`;
 
   constructor(private http: HttpClient, private jwtService: JwtService) {}
 
@@ -17,8 +18,7 @@ export class LoginService {
       .post<AuthResponse>(`${this.baseUrl}/login`, credentials)
       .pipe(
         tap((response) => {
-          this.setToken(response.token);
-          this.setUserIdFromToken(response.token);
+          this.saveSession(response);
         }),
         catchError((error: HttpErrorResponse) => {
           let errorMessage = 'Login failed';
@@ -46,8 +46,7 @@ export class LoginService {
       .post<AuthResponse>(`${this.baseUrl}/register`, credentials)
       .pipe(
         tap((response) => {
-          this.setToken(response.token);
-          this.setUserIdFromToken(response.token);
+          this.saveSession(response);
         }),
         catchError((error: HttpErrorResponse) => {
           let errorMessage = 'Registration failed';
@@ -68,6 +67,7 @@ export class LoginService {
   logout(): void {
     localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USER_ID);
+    localStorage.removeItem(STORAGE_KEYS.USER_ROLE);
   }
 
   isAuthenticated(): boolean {
@@ -80,6 +80,20 @@ export class LoginService {
 
   private setToken(token: string): void {
     localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+  }
+
+  private saveSession(response: AuthResponse): void {
+    this.setToken(response.token);
+    this.setUserIdFromToken(response.token);
+
+    const role = response.user?.role || this.jwtService.getRoleFromToken(response.token);
+    if (role) {
+      localStorage.setItem(STORAGE_KEYS.USER_ROLE, role);
+    }
+
+    if (response.user?.id) {
+      localStorage.setItem(STORAGE_KEYS.USER_ID, response.user.id);
+    }
   }
 
   private setUserIdFromToken(token: string): void {
@@ -99,5 +113,22 @@ export class LoginService {
       return null;
     }
     return this.jwtService.getEmailFromToken(token);
+  }
+
+  getUserRole(): string | null {
+    const storedRole = localStorage.getItem(STORAGE_KEYS.USER_ROLE);
+    if (storedRole) {
+      return storedRole;
+    }
+
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    return this.jwtService.getRoleFromToken(token);
+  }
+
+  isAdmin(): boolean {
+    return this.getUserRole() === 'admin';
   }
 }

@@ -1,1 +1,80 @@
-<p>user-bookings works!</p>
+<main class="bookings-page">
+    <section class="bookings-header">
+        <div>
+            <p class="eyebrow">Guest area</p>
+            <h1>My bookings</h1>
+        </div>
+        <button type="button" class="secondary-button" (click)="refresh()">Refresh</button>
+    </section>
+
+    @if (bookings$ | async; as bookings) {
+    @if (bookings.length > 0) {
+    <section class="bookings-list">
+        @for (booking of bookings; track booking.id) {
+        <article class="booking-card" [class.cancelled]="booking.status === 'cancelled'">
+            <div class="booking-main">
+                <div>
+                    <h2>{{ booking.hotelName }}</h2>
+                    <p class="room-selection">{{ getFormattedRoomSelections(booking) }}</p>
+                </div>
+                <span class="status">{{ booking.status | titlecase }}</span>
+            </div>
+
+            <div class="booking-details">
+                <span>{{ formatDate(booking.checkInDate) }} - {{ formatDate(booking.checkOutDate) }}</span>
+                <span>{{ calculateNights(booking.checkInDate, booking.checkOutDate) }} night(s)</span>
+                <span>{{ booking.guests.count }} guest(s)</span>
+                <strong>{{ booking.totalPrice | currencyFormat:'USD' }}</strong>
+            </div>
+
+            <div class="booking-actions">
+                @if (canEditBooking(booking)) {
+                <button type="button" class="secondary-button compact" (click)="startEdit(booking)">
+                    Edit stay
+                </button>
+                }
+
+                @if (booking.canCancel && booking.status !== 'cancelled') {
+                <button type="button" class="danger-button" (click)="cancelBooking(booking)">
+                    Cancel booking
+                </button>
+                } @else if (booking.status !== 'cancelled') {
+                <span class="muted">Cancellation window closed</span>
+                }
+            </div>
+
+            @if (editingBookingId === booking.id) {
+            <form class="edit-form" (ngSubmit)="saveEdit(booking)">
+                <label>
+                    Check-in
+                    <input type="date" name="checkInDate" [(ngModel)]="editForm.checkInDate" required>
+                </label>
+
+                <label>
+                    Check-out
+                    <input type="date" name="checkOutDate" [(ngModel)]="editForm.checkOutDate" required>
+                </label>
+
+                <label>
+                    Guests
+                    <input type="number" name="guests" min="1" max="10" [(ngModel)]="editForm.guests" required>
+                </label>
+
+                <div class="edit-actions">
+                    <button type="submit" class="secondary-button compact" [disabled]="loading">Save changes</button>
+                    <button type="button" class="ghost-button compact" (click)="cancelEdit()">Close</button>
+                </div>
+            </form>
+            }
+        </article>
+        }
+    </section>
+    } @else {
+    <section class="empty-state">
+        <h2>No bookings yet</h2>
+        <p>Choose a hotel and reserve your stay.</p>
+        <a routerLink="/">Browse hotels</a>
+    </section>
+    }
+    }
+</main>

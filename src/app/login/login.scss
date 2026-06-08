@@ -72,6 +72,15 @@ button[type="submit"]:disabled {
   cursor: not-allowed;
 }
 
+.mode-toggle {
+  background: transparent;
+  border: none;
+  color: #4a7c2c;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0;
+}
+
 .error {
   color: #d32f2f;
   font-size: 0.95rem;
