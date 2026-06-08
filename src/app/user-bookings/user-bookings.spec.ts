@@ -127,7 +127,19 @@ describe('UserBookings', () => {
 
     component.saveEdit(booking());
 
-    expect(component.errorMessage).toBe('Choose a valid check-in and check-out date.');
+    expect(component.errorMessage).toBe('Check-out must be after check-in.');
+    expect(notifications.warning).toHaveBeenCalled();
+  });
+
+  it('validates edit check-in cannot be in the past', () => {
+    const notifications = TestBed.inject(NotificationService);
+    spyOn(notifications, 'warning');
+    component.editForm = { checkInDate: '2020-06-10', checkOutDate: '2026-06-12', guests: 2 };
+
+    component.saveEdit(booking());
+
+    expect(component.errorMessage).toBe('Check-in cannot be in the past.');
+    expect(component.shouldShowEditFieldError('checkInDate')).toBeTrue();
     expect(notifications.warning).toHaveBeenCalled();
   });
 
@@ -138,7 +150,21 @@ describe('UserBookings', () => {
 
     component.saveEdit(booking());
 
-    expect(component.errorMessage).toBe('Guest count must be between 1 and 10.');
+    expect(component.errorMessage).toBe('Guests must be between 1 and 10.');
+    expect(notifications.warning).toHaveBeenCalled();
+  });
+
+  it('does not save edits for non editable bookings', () => {
+    const service = fixture.debugElement.injector.get(BookingService);
+    const notifications = TestBed.inject(NotificationService);
+    spyOn(service, 'updateBooking');
+    spyOn(notifications, 'warning');
+    component.editForm = { checkInDate: '2026-06-10', checkOutDate: '2026-06-12', guests: 2 };
+
+    component.saveEdit({ ...booking(), status: 'completed' });
+
+    expect(component.errorMessage).toBe('This booking can no longer be edited.');
+    expect(service.updateBooking).not.toHaveBeenCalled();
     expect(notifications.warning).toHaveBeenCalled();
   });
 

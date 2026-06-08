@@ -132,20 +132,42 @@ button,
 }
 
 .edit-form {
-  border-top: 1px solid #eef2ea;
+  background: #f8fbf7;
+  border: 1px solid #d8e7d7;
+  border-radius: 8px;
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr)) auto;
   margin-top: 18px;
-  padding-top: 18px;
+  padding: 14px;
+}
+
+.edit-form-header {
+  display: grid;
+  gap: 4px;
+}
+
+.edit-form-header strong {
+  color: #173d27;
+}
+
+.edit-form-header span {
+  color: #667085;
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .edit-form label {
   color: #344054;
   display: grid;
+  grid-template-rows: 18px 44px 18px;
   font-size: 0.86rem;
   font-weight: 700;
   gap: 6px;
+}
+
+.edit-form label.invalid {
+  color: #b42318;
 }
 
 .edit-form input {
@@ -153,6 +175,39 @@ button,
   border-radius: 8px;
   font: inherit;
   padding: 10px 12px;
+}
+
+.edit-form input[aria-invalid='true'] {
+  background: #fff4f2;
+  border-color: #ef8f84;
+  color: #42130f;
+}
+
+.edit-form input:focus {
+  border-color: #4a7c2c;
+  box-shadow: 0 0 0 3px rgba(74, 124, 44, 0.14);
+  outline: 0;
+}
+
+.edit-form input[aria-invalid='true']:focus {
+  border-color: #b42318;
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.13);
+}
+
+.edit-form small {
+  color: #b42318;
+  font-size: 0.76rem;
+  font-weight: 800;
+  opacity: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.edit-form small.visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 .edit-actions {

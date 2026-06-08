@@ -16,6 +16,8 @@ import { ROOM_TYPES } from '../shared/config/constants';
 import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { NotificationService } from '../shared/services/notification.service';
 
+type EditField = 'checkInDate' | 'checkOutDate' | 'guests';
+
 @Component({
   selector: 'app-user-bookings',
   standalone: true,
@@ -36,6 +38,7 @@ export class UserBookings {
   successMessage = '';
   loading = false;
   editingBookingId = '';
+  editSubmitted = false;
   editForm = {
     checkInDate: '',
     checkOutDate: '',
@@ -103,6 +106,7 @@ export class UserBookings {
 
     this.errorMessage = '';
     this.successMessage = '';
+    this.editSubmitted = false;
     this.editingBookingId = booking.id;
     this.editForm = {
       checkInDate: this.toDateInput(booking.checkInDate),
@@ -114,25 +118,36 @@ export class UserBookings {
 
   cancelEdit(): void {
     this.editingBookingId = '';
+    this.editSubmitted = false;
+    this.errorMessage = '';
     this.cdr.markForCheck();
   }
 
+  onEditFieldChange(): void {
+    this.errorMessage = '';
+    this.successMessage = '';
+  }
+
   saveEdit(booking: UserBooking): void {
+    this.editSubmitted = true;
+
+    if (!this.canEditBooking(booking)) {
+      this.errorMessage = 'This booking can no longer be edited.';
+      this.notifications.warning(this.errorMessage);
+      return;
+    }
+
+    const validationMessage = this.getEditValidationMessage();
+    if (validationMessage) {
+      this.errorMessage = validationMessage;
+      this.notifications.warning(this.errorMessage);
+      this.cdr.markForCheck();
+      return;
+    }
+
     const guestCount = Number(this.editForm.guests);
-    const checkInDate = new Date(this.editForm.checkInDate);
-    const checkOutDate = new Date(this.editForm.checkOutDate);
-
-    if (!this.editForm.checkInDate || !this.editForm.checkOutDate || checkInDate >= checkOutDate) {
-      this.errorMessage = 'Choose a valid check-in and check-out date.';
-      this.notifications.warning(this.errorMessage);
-      return;
-    }
-
-    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 10) {
-      this.errorMessage = 'Guest count must be between 1 and 10.';
-      this.notifications.warning(this.errorMessage);
-      return;
-    }
+    const checkInDate = this.parseDateInput(this.editForm.checkInDate);
+    const checkOutDate = this.parseDateInput(this.editForm.checkOutDate);
 
     this.loading = true;
     this.bookingService
@@ -151,6 +166,7 @@ export class UserBookings {
           this.errorMessage = '';
           this.loading = false;
           this.editingBookingId = '';
+          this.editSubmitted = false;
           this.bookings$ = this.loadBookings();
           this.cdr.markForCheck();
         },
@@ -209,7 +225,95 @@ export class UserBookings {
     return ['pending', 'confirmed'].includes(booking.status);
   }
 
+  getMinCheckInDate(): string {
+    return this.toDateInput(new Date());
+  }
+
+  getMinCheckOutDate(): string {
+    if (!this.editForm.checkInDate) {
+      return this.toDateInput(this.addDays(new Date(), 1));
+    }
+
+    return this.toDateInput(this.addDays(this.parseDateInput(this.editForm.checkInDate), 1));
+  }
+
+  getEditFieldError(field: EditField): string {
+    const checkInDate = this.editForm.checkInDate
+      ? this.parseDateInput(this.editForm.checkInDate)
+      : null;
+    const checkOutDate = this.editForm.checkOutDate
+      ? this.parseDateInput(this.editForm.checkOutDate)
+      : null;
+    const today = this.startOfDay(new Date());
+    const guestCount = Number(this.editForm.guests);
+
+    if (field === 'checkInDate') {
+      if (!this.editForm.checkInDate || !checkInDate || Number.isNaN(checkInDate.getTime())) {
+        return 'Choose a check-in date.';
+      }
+      if (checkInDate < today) {
+        return 'Check-in cannot be in the past.';
+      }
+    }
+
+    if (field === 'checkOutDate') {
+      if (!this.editForm.checkOutDate || !checkOutDate || Number.isNaN(checkOutDate.getTime())) {
+        return 'Choose a check-out date.';
+      }
+      if (checkInDate && checkOutDate <= checkInDate) {
+        return 'Check-out must be after check-in.';
+      }
+    }
+
+    if (field === 'guests') {
+      if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 10) {
+        return 'Guests must be between 1 and 10.';
+      }
+    }
+
+    return '';
+  }
+
+  shouldShowEditFieldError(field: EditField): boolean {
+    return this.editSubmitted && !!this.getEditFieldError(field);
+  }
+
+  getEditValidationMessage(): string {
+    return (
+      (['checkInDate', 'checkOutDate', 'guests'] as EditField[])
+        .map((field) => this.getEditFieldError(field))
+        .find(Boolean) || ''
+    );
+  }
+
   private toDateInput(date: Date | string): string {
-    return new Date(date).toISOString().slice(0, 10);
+    if (typeof date === 'string') {
+      const datePart = date.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+      if (datePart) {
+        return datePart;
+      }
+    }
+
+    const parsedDate = typeof date === 'string' ? new Date(date) : date;
+    const year = parsedDate.getFullYear();
+    const month = `${parsedDate.getMonth() + 1}`.padStart(2, '0');
+    const day = `${parsedDate.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private parseDateInput(value: string): Date {
+    return this.startOfDay(new Date(`${value}T00:00:00`));
+  }
+
+  private startOfDay(date: Date): Date {
+    const copy = new Date(date);
+    copy.setHours(0, 0, 0, 0);
+    return copy;
+  }
+
+  private addDays(date: Date, days: number): Date {
+    const copy = new Date(date);
+    copy.setDate(copy.getDate() + days);
+    return copy;
   }
 }

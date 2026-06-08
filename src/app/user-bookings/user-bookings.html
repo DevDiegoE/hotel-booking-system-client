@@ -44,20 +44,43 @@
             </div>
 
             @if (editingBookingId === booking.id) {
-            <form class="edit-form" (ngSubmit)="saveEdit(booking)">
-                <label>
-                    Check-in
-                    <input type="date" name="checkInDate" [(ngModel)]="editForm.checkInDate" required>
+            <form class="edit-form" (ngSubmit)="saveEdit(booking)" novalidate>
+                <div class="edit-form-header">
+                    <strong>Update stay details</strong>
+                    <span>Changes are checked against availability before saving.</span>
+                </div>
+
+                <label [class.invalid]="shouldShowEditFieldError('checkInDate')">
+                    <span>Check-in</span>
+                    <input type="date" name="checkInDate" [(ngModel)]="editForm.checkInDate"
+                        [min]="getMinCheckInDate()" [attr.aria-invalid]="shouldShowEditFieldError('checkInDate')"
+                        [attr.aria-describedby]="shouldShowEditFieldError('checkInDate') ? 'edit-checkin-error' : null"
+                        (ngModelChange)="onEditFieldChange()" required>
+                    <small id="edit-checkin-error" [class.visible]="shouldShowEditFieldError('checkInDate')">
+                        {{ getEditFieldError('checkInDate') }}
+                    </small>
                 </label>
 
-                <label>
-                    Check-out
-                    <input type="date" name="checkOutDate" [(ngModel)]="editForm.checkOutDate" required>
+                <label [class.invalid]="shouldShowEditFieldError('checkOutDate')">
+                    <span>Check-out</span>
+                    <input type="date" name="checkOutDate" [(ngModel)]="editForm.checkOutDate"
+                        [min]="getMinCheckOutDate()" [attr.aria-invalid]="shouldShowEditFieldError('checkOutDate')"
+                        [attr.aria-describedby]="shouldShowEditFieldError('checkOutDate') ? 'edit-checkout-error' : null"
+                        (ngModelChange)="onEditFieldChange()" required>
+                    <small id="edit-checkout-error" [class.visible]="shouldShowEditFieldError('checkOutDate')">
+                        {{ getEditFieldError('checkOutDate') }}
+                    </small>
                 </label>
 
-                <label>
-                    Guests
-                    <input type="number" name="guests" min="1" max="10" [(ngModel)]="editForm.guests" required>
+                <label [class.invalid]="shouldShowEditFieldError('guests')">
+                    <span>Guests</span>
+                    <input type="number" name="guests" min="1" max="10" step="1" [(ngModel)]="editForm.guests"
+                        [attr.aria-invalid]="shouldShowEditFieldError('guests')"
+                        [attr.aria-describedby]="shouldShowEditFieldError('guests') ? 'edit-guests-error' : null"
+                        (ngModelChange)="onEditFieldChange()" required>
+                    <small id="edit-guests-error" [class.visible]="shouldShowEditFieldError('guests')">
+                        {{ getEditFieldError('guests') }}
+                    </small>
                 </label>
 
                 <div class="edit-actions">

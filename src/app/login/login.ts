@@ -4,7 +4,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   FormBuilder,
   FormGroup,
@@ -38,6 +38,7 @@ export class Login implements CanDeactivateComponent {
 
   private loginService = inject(LoginService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private validationService = inject(ValidationService);
   private errorHandler = inject(ErrorHandlerService);
@@ -111,7 +112,8 @@ export class Login implements CanDeactivateComponent {
           this.isRegisterMode ? 'Account created successfully.' : 'Welcome back.'
         );
         this.cdr.markForCheck();
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/';
+        this.router.navigateByUrl(returnUrl);
       },
       error: (error) => {
         console.error('Login error:', error);

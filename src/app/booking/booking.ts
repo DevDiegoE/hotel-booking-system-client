@@ -283,6 +283,14 @@ export class Booking implements CanDeactivateComponent, OnInit {
   }
 
   onBook(rooms: (Room & { quantity: number })[]): void {
+    if (!this.loginService.isAuthenticated() || !this.loginService.getUserId()) {
+      this.notifications.warning('Please log in before continuing to checkout.');
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: `/booking/${this.getCurrentHotelId()}` },
+      });
+      return;
+    }
+
     const selectedRooms = rooms.filter((r) => r.quantity > 0);
     if (selectedRooms.length === 0) {
       this.errorHandler.setError('Please select at least one room');
@@ -393,8 +401,7 @@ export class Booking implements CanDeactivateComponent, OnInit {
   private getCurrentUserId(): string {
     const userId = this.loginService.getUserId();
     if (!userId) {
-      this.router.navigate(['/login']);
-      return 'unknown';
+      throw new Error('Authenticated user ID is required to create a booking.');
     }
     return userId;
   }
